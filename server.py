@@ -7,7 +7,7 @@ from save_editor import Save
 import garlic_client as garlic
 
 ROOT=Path(__file__).resolve().parent
-VERSION='0.1.0'
+VERSION='0.1.1'
 MAX=128*1024*1024
 
 class App:
@@ -43,11 +43,11 @@ class App:
         except credential_store.CredentialError:
             self.message='Secure key unavailable. Allow credential-store access or enter your worker key in GarlicSaves.'
     def set_files(self,files,complete=False):
-        candidates={n:v for n,v in files.items() if re.fullmatch(r'save_main_[0-9]+\.sav',PurePosixPath(n).name,re.I)}
+        candidates={n:v for n,v in files.items() if re.fullmatch(r'save_main_[0-9]+\.sav',PurePosixPath(n).name,re.I) or (not complete and PurePosixPath(n).suffix.lower()=='.sav')}
         if not candidates:raise ValueError('No save_main_N.sav character files were found.')
         for raw in candidates.values():Save(raw)
         self.files=dict(files);self.baselines=candidates;self.selected=sorted(candidates)[0]
-        self.complete=complete;self.output=None;self.report=None;self.undo=None;self.result=None
+        self.complete=complete;self.output=None;self.report=None;self.undo=None;self.result=None;self.error=None
     def upload(self,items,kind='save'):
         self.require()
         if self.running:raise ValueError('Wait for the current service operation to finish.')
@@ -100,7 +100,9 @@ class App:
             files=dict(self.files);files[self.selected]=self.output
             raw=garlic.make_zip(files);name='Dying-Light-2-Edited-Decrypted.zip'
         else:raw=self.output;name=PurePosixPath(self.selected).name
-        backup_storage.snapshot(raw,'exported',name)
+        snapshot=backup_storage.snapshot(raw,'exported',name)
+        restoration=Save(self.baselines[self.selected]).restoration(self.output)
+        garlic.write_new(Path(snapshot['path']).with_suffix('.restore.json'),json.dumps(restoration,indent=2).encode())
         return name,raw
     def start(self,task):
         self.require()

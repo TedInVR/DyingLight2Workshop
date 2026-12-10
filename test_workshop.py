@@ -97,6 +97,13 @@ class PackageTests(unittest.TestCase):
             if n!='save_main_1.sav':self.assertEqual(result[n],v)
         self.assertNotEqual(result['save_main_1.sav'],self.files['save_main_1.sav'])
         self.assertEqual(a.files,self.files)
+    def test_renamed_export_and_automatic_restore_record(self):
+        a=server.App();a.terms=True
+        a.set_files({'save_main_1_BROOM_TEST.sav':fixture()})
+        a.preview({'stamina':True});a.export('save')
+        records=list(Path(self.temp.name).rglob('*.restore.json'))
+        self.assertEqual(len(records),1)
+        self.assertEqual(len(json.loads(records[0].read_text())['entries']),2)
     def test_standalone_and_agreement_guards(self):
         a=server.App();a.set_files({'save_main_1.sav':fixture()})
         with self.assertRaisesRegex(ValueError,'agreement'):a.preview({'jump':True})

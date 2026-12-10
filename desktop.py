@@ -3,7 +3,7 @@ import base64, json, os, sys, threading, uuid, webbrowser
 from pathlib import Path
 import server, backup_storage
 
-RELEASES='https://github.com/TedInVR/DyingLight2Workshop/releases/latest'
+RELEASES='https://github.com/TedInVR/DyingLight2Workshop/releases'
 class DesktopAPI:
     def __init__(self,webview):self.webview=webview;self.window=None
     def save_file(self,name,data):
@@ -23,10 +23,12 @@ class DesktopAPI:
                 os.replace(temporary,path)
             finally:temporary.unlink(missing_ok=True)
             self.window.evaluate_js("document.getElementById('status').textContent="+json.dumps('Saved '+path.name+'.'))
-            return {'message':'Saved '+path.name}
+            return {'message':'Saved '+path.name,'saved':True}
         except Exception as exc:
             self.window.evaluate_js("document.getElementById('status').textContent="+json.dumps(str(exc)))
             return {'error':str(exc)}
+    def close_app(self):
+        self.window.destroy()
     def open_site(self,url):
         allowed={'https://garlicsaves.com/','https://garlicsaves.com/contribute',RELEASES}
         if url in allowed:webbrowser.open(url)

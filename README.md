@@ -2,11 +2,11 @@
 
 A free, experimental **Mac and Windows desktop editor for PS4 Dying Light 2 saves**, including the PS4 game played on a PS5. It opens individual decrypted character files or a complete decrypted PS4 save package, and offers an optional GarlicSaves workflow for decryption and encryption.
 
-**First release: 0.1.0.** Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
+**Current preview: 0.1.1.** Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
 
 ## Downloads and installation
 
-Download the appropriate ZIP from [Releases](https://github.com/TedInVR/DyingLight2Workshop/releases/latest). Each platform is built and smoke-tested on its own operating system before publication. If a build is still running, see [Actions](https://github.com/TedInVR/DyingLight2Workshop/actions).
+Download the appropriate ZIP from [Releases](https://github.com/TedInVR/DyingLight2Workshop/releases). Each platform is built and smoke-tested on its own operating system before publication. If a build is still running, see [Actions](https://github.com/TedInVR/DyingLight2Workshop/actions).
 
 | Computer | Download | Install |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Read the included [User Guide](USER_GUIDE.md), also available under **Help → U
 | Per-value restoration | Saves and reloads numerical restoration records | File-level round trips checked; cannot reset trophy state |
 | GarlicSaves | Decrypts DATA pair; encrypts the complete package; checks ownership and content with a fresh decrypt | Mocked integration checks; live DL2 API round trip remains untested |
 
-Opening/exporting saves creates append-only checksum-verified backups. Source files are not changed by opening or previewing. A complete package keeps the other character, `sce_sys` metadata and unedited files. Version 0.1 prepares an encrypted USB ZIP; copying it to USB is manual, with an external backup first.
+Opening/exporting saves creates append-only checksum-verified backups. Every edited save/package export also stores its numerical restoration record automatically beside its backup. Renamed standalone decrypted `.sav` exports are accepted; complete package slot filenames remain strict. Source files are not changed by opening or previewing. A complete package keeps the other character, `sce_sys` metadata and unedited files. Version 0.1 prepares an encrypted USB ZIP; copying it to USB is manual, with an external backup first.
 
 ## Quick start
 

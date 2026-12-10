@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.1
+
+- Automatically retain numerical restoration records with edited exports, and accept renamed standalone decrypted save exports.
+- Point update/download links to the preview releases page and improve Mac close/quit shortcuts.
+- Require README, both guide formats and changelog updates when source changes in CI.
+
 ## 0.1.0
 
 - Created the Mac and Windows Dying Light 2 Workshop desktop preview and platform-native release builds.

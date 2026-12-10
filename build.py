@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 from server import VERSION
 ROOT=Path(__file__).resolve().parent
 NAME='Dying Light 2 Workshop'
-PUBLIC=['README.md','USER_GUIDE.md','User-Guide.html','THIRD_PARTY_NOTICES.md','LICENSE','CHANGELOG.md','AGENTS.md','DEVELOPMENT.md','desktop.py','server.py','save_editor.py','save_reader.py','credential_store.py','backup_storage.py','ps4_backups.py','garlic_client.py','windows_runtime.py','index.html','build.py','requirements-desktop.txt','test_workshop.py','test_ui.cjs','package.json','package-lock.json','render_guide.py','RELEASE_NOTES.md','Install-Mac.command','Install-Windows.cmd','Install-Windows.ps1']
+PUBLIC=['README.md','USER_GUIDE.md','User-Guide.html','THIRD_PARTY_NOTICES.md','LICENSE','CHANGELOG.md','AGENTS.md','DEVELOPMENT.md','desktop.py','server.py','save_editor.py','save_reader.py','credential_store.py','backup_storage.py','ps4_backups.py','garlic_client.py','windows_runtime.py','index.html','build.py','requirements-desktop.txt','test_workshop.py','test_ui.cjs','package.json','package-lock.json','render_guide.py','check_docs.py','RELEASE_NOTES.md','Install-Mac.command','Install-Windows.cmd','Install-Windows.ps1']
 
 def main():
     if sys.platform not in ('win32','darwin'):raise SystemExit('Run builds on the target operating system.')

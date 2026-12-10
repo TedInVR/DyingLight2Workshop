@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -29,6 +31,8 @@ jobs:
           node-version: '22'
       - name: Install dependencies
         run: python -m pip install -r requirements-desktop.txt Markdown==3.10.2
+      - name: Verify required documentation changes
+        run: python check_docs.py
       - name: Keep offline guide synchronized
         run: |
           python render_guide.py

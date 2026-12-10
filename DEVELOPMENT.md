@@ -28,7 +28,7 @@ Keep private fixture tests outside the repository. Public tests must synthesize 
 
 ## Documentation and maintenance
 
-For every release, update README.md, USER_GUIDE.md, User-Guide.html and CHANGELOG.md together, then bump `server.VERSION`. `render_guide.py` generates the offline guide from Markdown. Keep documentation truthful about current build outputs and pending game tests. Keep installers/source packaging in sync when adding modules. Public release archives must never recursively copy a developer's working directory.
+For every release, update README.md, USER_GUIDE.md, User-Guide.html and CHANGELOG.md together, then bump `server.VERSION`. `render_guide.py` generates the offline guide from Markdown. Keep documentation truthful about current build outputs and pending game tests. Keep installers/source packaging in sync when adding modules. CI checks source changes for corresponding README, guide and changelog updates. Public release archives must never recursively copy a developer's working directory.
 
 ## Not implemented in 0.1
 

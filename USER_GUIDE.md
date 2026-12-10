@@ -1,6 +1,6 @@
 # Dying Light 2 Workshop — User Guide
 
-Version 0.1.0 · Experimental Mac and Windows preview
+Version 0.1.1 · Experimental Mac and Windows preview
 
 ## What this app edits
 
@@ -17,7 +17,7 @@ Download the latest release ZIP for Windows, Apple Silicon Mac, or Intel Mac. Ex
 - **Mac:** run `Install-Mac.command`. The app and separate Development folder go in Applications. If you install manually, drag both folders there. Quit the running app before replacing it. These builds require macOS 15 or later, are ad-hoc signed and are not Apple notarized.
 - **Windows:** run `Install-Windows.cmd`. This installs the complete app folder in your per-user Programs folder and creates a desktop shortcut. Keep its `_internal` runtime files with the executable. Microsoft Edge WebView2 Runtime is required; a separate Python installation is not.
 
-The first launch explains experimental-save risks and optional online processing. Acceptance is stored locally, so returning users are not repeatedly interrupted. Help contains the guide, an update link and About. Check for Updates opens the latest GitHub release; this first version does not silently replace the app. Reinstalling preserves the per-user backup folder and OS credential entry.
+The first launch explains experimental-save risks and optional online processing. Acceptance is stored locally, so returning users are not repeatedly interrupted. Help contains the guide, an update link and About. Check for Updates opens the GitHub releases page, including experimental previews; this first version does not silently replace the app. Reinstalling preserves the per-user backup folder and OS credential entry.
 
 ## Back up before testing
 
@@ -32,7 +32,7 @@ Use **File → Backups** to open that folder. Do not delete the original console
 
 ## Open a save
 
-Use **Open save → Open decrypted save / ZIP**. You may select multiple decrypted `save_main_N.sav` files, or a single ZIP containing one complete decrypted package including `sce_sys/param.sfo`.
+Use **Open save → Open decrypted save / ZIP**. You may select multiple decrypted character `.sav` files (including renamed standalone exports), or a single ZIP containing one complete decrypted package including `sce_sys/param.sfo`.
 
 The app validates the serialization and makes an automatic backup before opening. Choose the character in the dropdown. Changing characters clears the staged preview. The package label indicates whether you have a complete package for GarlicSaves or a standalone file for the external Save Wizard workflow.
 
@@ -90,6 +90,8 @@ The publisher's [achievement listing on Steam](https://steamcommunity.com/stats/
 Choose **Preview & validate edits**. Review the list and output checksum. Validation verifies known record boundaries and length wrappers and proves that original unrelated records survived unchanged. It does not run the game or prove trophy behavior.
 
 Until you export, unchecking an option and previewing again returns that feature to the opened file's value. Every preview is rebuilt from that baseline. An unchecked option preserves a cheat that was already present in the opened file; unchecked does not mean “remove all prior cheats.”
+
+Every edited save or package export also saves a numerical restoration JSON automatically beside its backup. Use File → Backups to retrieve that record if you did not download a separate copy.
 
 After previewing:
 

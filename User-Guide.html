@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>Dying Light 2 Workshop — User Guide</title><style>body{font:16px/1.65 system-ui;max-width:900px;margin:35px auto;padding:0 25px;background:#101713;color:#edf4eb}h1,h2,h3{color:#b9e26c}a{color:#c8e894}table{border-collapse:collapse;width:100%}td,th{border:1px solid #526254;padding:9px;text-align:left}code,pre{background:#243127;padding:3px;overflow-wrap:anywhere}pre{padding:12px}</style><h1>Dying Light 2 Workshop — User Guide</h1>
-<p>Version 0.1.0 · Experimental Mac and Windows preview</p>
+<p>Version 0.1.1 · Experimental Mac and Windows preview</p>
 <h2>What this app edits</h2>
 <p>Workshop edits decrypted <strong>PS4</strong> Dying Light 2 character saves. Playing that PS4 game on a PS5 is supported by the intended workflow. This is not a native PS5 save editor or a PS4-to-PS5 conversion tool.</p>
 <p>The console may show one save entry while the game offers two characters. That entry is an encrypted DATA container and matching DATA.bin key file. Inside it, <code>save_main_0.sav</code>, <code>save_main_1.sav</code> and other package files can coexist. Workshop lists the character filenames so you can choose one; do not infer which character you want from the filename alone. Check its health, skills and inventory.</p>
@@ -10,7 +10,7 @@
 <li><strong>Mac:</strong> run <code>Install-Mac.command</code>. The app and separate Development folder go in Applications. If you install manually, drag both folders there. Quit the running app before replacing it. These builds require macOS 15 or later, are ad-hoc signed and are not Apple notarized.</li>
 <li><strong>Windows:</strong> run <code>Install-Windows.cmd</code>. This installs the complete app folder in your per-user Programs folder and creates a desktop shortcut. Keep its <code>_internal</code> runtime files with the executable. Microsoft Edge WebView2 Runtime is required; a separate Python installation is not.</li>
 </ul>
-<p>The first launch explains experimental-save risks and optional online processing. Acceptance is stored locally, so returning users are not repeatedly interrupted. Help contains the guide, an update link and About. Check for Updates opens the latest GitHub release; this first version does not silently replace the app. Reinstalling preserves the per-user backup folder and OS credential entry.</p>
+<p>The first launch explains experimental-save risks and optional online processing. Acceptance is stored locally, so returning users are not repeatedly interrupted. Help contains the guide, an update link and About. Check for Updates opens the GitHub releases page, including experimental previews; this first version does not silently replace the app. Reinstalling preserves the per-user backup folder and OS credential entry.</p>
 <h2>Back up before testing</h2>
 <p>Copy the entire original <code>PS4/SAVEDATA/account/CUSA12584</code> folder to a safe location. Include DATA and DATA.bin. That backup protects both characters.</p>
 <p>Workshop additionally snapshots every opened/exported save, and the complete encrypted pair before an API decryption request. Backups are append-only and checksum verified. They live under:</p>
@@ -20,7 +20,7 @@
 </ul>
 <p>Use <strong>File → Backups</strong> to open that folder. Do not delete the original console-format backup after obtaining a decrypted <code>.sav</code>; it serves a different purpose. Restoring the entire old DATA pair also restores both characters to that backup's point in time.</p>
 <h2>Open a save</h2>
-<p>Use <strong>Open save → Open decrypted save / ZIP</strong>. You may select multiple decrypted <code>save_main_N.sav</code> files, or a single ZIP containing one complete decrypted package including <code>sce_sys/param.sfo</code>.</p>
+<p>Use <strong>Open save → Open decrypted save / ZIP</strong>. You may select multiple decrypted character <code>.sav</code> files (including renamed standalone exports), or a single ZIP containing one complete decrypted package including <code>sce_sys/param.sfo</code>.</p>
 <p>The app validates the serialization and makes an automatic backup before opening. Choose the character in the dropdown. Changing characters clears the staged preview. The package label indicates whether you have a complete package for GarlicSaves or a standalone file for the external Save Wizard workflow.</p>
 <p>An individual Save Wizard export lacks the container metadata required for fresh encryption. Do not invent or borrow <code>sce_sys</code> from a different save. For the integrated workflow, decrypt the original complete DATA pair or open a complete decrypted ZIP.</p>
 <h2>Broom and Paraglider</h2>
@@ -85,6 +85,7 @@
 <h2>Preview, export and restoration</h2>
 <p>Choose <strong>Preview &amp; validate edits</strong>. Review the list and output checksum. Validation verifies known record boundaries and length wrappers and proves that original unrelated records survived unchanged. It does not run the game or prove trophy behavior.</p>
 <p>Until you export, unchecking an option and previewing again returns that feature to the opened file's value. Every preview is rebuilt from that baseline. An unchecked option preserves a cheat that was already present in the opened file; unchecked does not mean “remove all prior cheats.”</p>
+<p>Every edited save or package export also saves a numerical restoration JSON automatically beside its backup. Use File → Backups to retrieve that record if you did not download a separate copy.</p>
 <p>After previewing:</p>
 <ul>
 <li><strong>Export edited .sav:</strong> for importing into the correct internal file through Save Wizard.</li>
