@@ -1,5 +1,11 @@
 # Changes
 
+## 0.1.2
+
+- Make the key-free external workflow prominent on the opening screen.
+- Open compatible extensionless/renamed raw files and decrypted-data ZIPs without sce_sys metadata.
+- Add regression coverage showing local open/edit/export works without a worker key or service calls.
+
 ## 0.1.1
 
 - Automatically retain numerical restoration records with edited exports, and accept renamed standalone decrypted save exports.

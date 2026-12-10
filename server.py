@@ -7,7 +7,7 @@ from save_editor import Save
 import garlic_client as garlic
 
 ROOT=Path(__file__).resolve().parent
-VERSION='0.1.1'
+VERSION='0.1.2'
 MAX=128*1024*1024
 
 class App:
@@ -43,8 +43,8 @@ class App:
         except credential_store.CredentialError:
             self.message='Secure key unavailable. Allow credential-store access or enter your worker key in GarlicSaves.'
     def set_files(self,files,complete=False):
-        candidates={n:v for n,v in files.items() if re.fullmatch(r'save_main_[0-9]+\.sav',PurePosixPath(n).name,re.I) or (not complete and PurePosixPath(n).suffix.lower()=='.sav')}
-        if not candidates:raise ValueError('No save_main_N.sav character files were found.')
+        candidates={n:v for n,v in files.items() if re.fullmatch(r'save_main_[0-9]+\.sav',PurePosixPath(n).name,re.I) or (not complete and b'EVersion::Patch' in v[:256])}
+        if not candidates:raise ValueError('No recognized decrypted character files were found. Decrypt the PS4 container externally or use GarlicSaves first.')
         for raw in candidates.values():Save(raw)
         self.files=dict(files);self.baselines=candidates;self.selected=sorted(candidates)[0]
         self.complete=complete;self.output=None;self.report=None;self.undo=None;self.result=None;self.error=None
@@ -68,11 +68,19 @@ class App:
             if obj.get('format')!='DL2W-restore-1' or not isinstance(obj.get('entries'),list):raise ValueError('This is not a Workshop restoration record.')
             self.undo=obj;return
         if len(files)==1 and next(iter(files)).lower().endswith('.zip'):
-            package=garlic.package_files(garlic.unpack(next(iter(files.values()))))
-            account,title=garlic.package_identity(package)
-            if title not in ('CUSA12584',):raise ValueError('This game region is not yet supported. Do not rename the title folder.')
-            backup_storage.snapshot(garlic.make_zip(package),'opened','decrypted-package.zip')
-            self.set_files(package,True)
+            unpacked=garlic.unpack(next(iter(files.values())))
+            has_sfo=any(n.lower().endswith('sce_sys/param.sfo') for n in unpacked)
+            if has_sfo:
+                package=garlic.package_files(unpacked)
+                account,title=garlic.package_identity(package)
+                if title not in ('CUSA12584',):raise ValueError('This game region is not yet supported. Do not rename the title folder.')
+                backup_storage.snapshot(garlic.make_zip(package),'opened','decrypted-package.zip')
+                self.set_files(package,True)
+            else:
+                # External tools often return only the decrypted game-data files.
+                # No SFO or API key is needed for local editing and raw export.
+                backup_storage.snapshot(next(iter(files.values())),'opened','external-decrypted-files.zip')
+                self.set_files(unpacked,False)
         else:
             for name,raw in files.items():
                 Save(raw);backup_storage.snapshot(raw,'opened',name)

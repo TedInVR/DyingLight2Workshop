@@ -1,7 +1,9 @@
-First experimental Dying Light 2 Workshop preview for Windows x64, Apple Silicon Mac and Intel Mac.
+Experimental Dying Light 2 Workshop preview for Windows x64, Apple Silicon Mac and Intel Mac.
 
 - Broom transplant plus base Paraglider flight is confirmed in a console test.
 - High stats, current immunity, jump, proficiency and inhibitor controls are experimental. Hold-R1 ascent and skill-point grants need console validation.
+- Key-free local open/edit/export for compatible Save Wizard/external-tool files and data-only ZIPs, including renamed and extensionless raw saves.
+- Automatic numerical restoration records alongside export backups.
 - Independent options, numerical restoration records, read-only inventory and per-character package preservation.
 - Optional GarlicSaves processing with secure local key reuse and encrypted-result ownership/content verification. Live DL2 API round trip remains pending.
 - Included README and User Guide explain installation, Save Wizard, GarlicSaves, backups and trophy risks.

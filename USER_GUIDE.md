@@ -1,6 +1,6 @@
 # Dying Light 2 Workshop — User Guide
 
-Version 0.1.1 · Experimental Mac and Windows preview
+Version 0.1.2 · Experimental Mac and Windows preview
 
 ## What this app edits
 
@@ -32,7 +32,9 @@ Use **File → Backups** to open that folder. Do not delete the original console
 
 ## Open a save
 
-Use **Open save → Open decrypted save / ZIP**. You may select multiple decrypted character `.sav` files (including renamed standalone exports), or a single ZIP containing one complete decrypted package including `sce_sys/param.sfo`.
+Use **Open save → Open decrypted file / ZIP**. This local route requires no GarlicSaves account, key or API-job permission. You may select multiple decrypted character `.sav` files (including renamed standalone exports), or a single ZIP containing one complete decrypted package including `sce_sys/param.sfo`.
+
+A compatible raw export from Save Wizard or another tool/service can be opened even if renamed or extensionless. A ZIP containing only decrypted character data also opens without `sce_sys`; these packages stay in the external re-import workflow. Encrypted DATA containers must be decrypted first. The format is validated rather than inferred from the service that supplied it.
 
 The app validates the serialization and makes an automatic backup before opening. Choose the character in the dropdown. Changing characters clears the staged preview. The package label indicates whether you have a complete package for GarlicSaves or a standalone file for the external Save Wizard workflow.
 
@@ -104,7 +106,11 @@ To undo individual numerical edits **after playing further**, open your latest d
 
 Restoration records cover modified existing stat, buff, skill-level, proficiency and inhibitor fields. They do not remove newly created broom/Paraglider records. A full pre-edit backup is required to reverse that whole insertion experiment. They do not reset or repair trophies. Never use another character's restoration record without understanding the earlier values it contains.
 
-## External Save Wizard workflow
+## External decryption and re-import workflow
+
+You can use Save Wizard or a compatible external decryption service without configuring GarlicSaves. Obtain the actual decrypted character file(s), open them locally, edit and export. Return the edited file to the same compatible tool/service for encryption and any required signing. Its service policies and import procedures are separate from Workshop. Do not send the JSON restoration record in place of the edited game-data file.
+
+### Save Wizard
 
 1. Open the encrypted save's **Advanced Mode** and select the correct internal character file in **Current file**.
 2. Export that decrypted file, open it in Workshop, preview and export the edited copy.

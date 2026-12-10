@@ -11,3 +11,5 @@ Separate confirmed console behavior from structural validation. Broom + base Par
 Reuse the previous app's worker key only via the same computer's OS credential store. Never bundle it. Authentication is not job permission; GarlicSaves controls API policy. Present queue status and elapsed time without an ETA.
 
 Use readable compact panels, independent options, native file dialogs, stable title/icon, keyboard close/quit and fit controls. Prevent wheel changes on numeric/select controls. Keep the guide and known limitations accessible in Help. Do not silently discard unexported selections on quit.
+
+Maintain the key-free local workflow for Save Wizard and compatible external decryptors. Accept supported raw decrypted files and data-only ZIPs without sce_sys metadata; only integrated encryption needs a complete package. Never make key setup a prerequisite for local editing.

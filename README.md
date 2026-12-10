@@ -2,7 +2,7 @@
 
 A free, experimental **Mac and Windows desktop editor for PS4 Dying Light 2 saves**, including the PS4 game played on a PS5. It opens individual decrypted character files or a complete decrypted PS4 save package, and offers an optional GarlicSaves workflow for decryption and encryption.
 
-**Current preview: 0.1.1.** Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
+**Current preview: 0.1.2.** Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
 
 ## Downloads and installation
 
@@ -35,6 +35,12 @@ Read the included [User Guide](USER_GUIDE.md), also available under **Help → U
 | GarlicSaves | Decrypts DATA pair; encrypts the complete package; checks ownership and content with a fresh decrypt | Mocked integration checks; live DL2 API round trip remains untested |
 
 Opening/exporting saves creates append-only checksum-verified backups. Every edited save/package export also stores its numerical restoration record automatically beside its backup. Renamed standalone decrypted `.sav` exports are accepted; complete package slot filenames remain strict. Source files are not changed by opening or previewing. A complete package keeps the other character, `sce_sys` metadata and unedited files. Version 0.1 prepares an encrypted USB ZIP; copying it to USB is manual, with an external backup first.
+
+## Externally decrypted files — no GarlicSaves key required
+
+Use **Open decrypted file / ZIP** for compatible raw exports from Save Wizard or another decryption tool/service. Local opening, inspection, editing and raw export never require GarlicSaves authentication or job permission. Renamed files, extensionless decrypted data and ZIPs without `sce_sys` can be used for local editing. Re-import the edited raw file through your external tool. A ZIP must contain a recognized decrypted character file; an encrypted DATA pair is not a decrypted export.
+
+Complete `sce_sys` metadata is required only for the integrated encryption route. The app does not manufacture that metadata or assume that all third-party formats are compatible.
 
 ## Quick start
 

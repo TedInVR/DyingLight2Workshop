@@ -97,6 +97,14 @@ class PackageTests(unittest.TestCase):
             if n!='save_main_1.sav':self.assertEqual(result[n],v)
         self.assertNotEqual(result['save_main_1.sav'],self.files['save_main_1.sav'])
         self.assertEqual(a.files,self.files)
+    def test_external_data_zip_and_extensionless_file_need_no_key(self):
+        for files in [dict(name='DATA-decrypted',data=base64.b64encode(fixture()).decode()),dict(name='external.zip',data=base64.b64encode(garlic.make_zip({'decrypted/save_main_1.sav':fixture(),'readme.txt':b'external tool'})).decode())]:
+            a=server.App();a.terms=True
+            with patch.object(garlic,'Client',side_effect=AssertionError('Offline editing must not create a service client')):
+                a.upload([files]);a.preview({'stamina':True});name,raw=a.export('save')
+                self.assertEqual(Save(raw).summary()['buffs']['AntizinCapacityUpgradeStamina_skill'],1169)
+            self.assertIsNone(a.key);self.assertFalse(a.complete)
+            with self.assertRaisesRegex(ValueError,'lacks sce_sys'):a.export('package')
     def test_renamed_export_and_automatic_restore_record(self):
         a=server.App();a.terms=True
         a.set_files({'save_main_1_BROOM_TEST.sav':fixture()})
