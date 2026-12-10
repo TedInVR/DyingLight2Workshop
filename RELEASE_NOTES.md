@@ -1,5 +1,6 @@
 Experimental Dying Light 2 Workshop preview for Windows x64, Apple Silicon Mac and Intel Mac.
 
+- Includes bundled HTTPS certificates and specific connection diagnostics for the initial Mac connection failure. Certificate verification remains enabled.
 - Broom transplant plus base Paraglider flight is confirmed in a console test.
 - High stats, current immunity, jump, proficiency and inhibitor controls are experimental. Hold-R1 ascent and skill-point grants need console validation.
 - Key-free local open/edit/export for compatible Save Wizard/external-tool files and data-only ZIPs, including renamed and extensionless raw saves.

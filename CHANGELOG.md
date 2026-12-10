@@ -1,5 +1,12 @@
 # Changes
 
+## 0.1.3
+
+- Bundle and explicitly load public HTTPS CA certificates, avoiding build-computer certificate-path dependencies.
+- Keep certificate/hostname verification enabled; distinguish TLS, DNS, timeout and connection failures from HTTP authentication errors.
+- Smoke-test actual bundled executables against the HTTPS endpoint without keys or saves.
+- Clarify saved-key versus authenticated-key status in the README and User Guide.
+
 ## 0.1.2
 
 - Make the key-free external workflow prominent on the opening screen.

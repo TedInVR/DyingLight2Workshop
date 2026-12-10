@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>Dying Light 2 Workshop — User Guide</title><style>body{font:16px/1.65 system-ui;max-width:900px;margin:35px auto;padding:0 25px;background:#101713;color:#edf4eb}h1,h2,h3{color:#b9e26c}a{color:#c8e894}table{border-collapse:collapse;width:100%}td,th{border:1px solid #526254;padding:9px;text-align:left}code,pre{background:#243127;padding:3px;overflow-wrap:anywhere}pre{padding:12px}</style><h1>Dying Light 2 Workshop — User Guide</h1>
-<p>Version 0.1.2 · Experimental Mac and Windows preview</p>
+<p>Version 0.1.3 · Experimental Mac and Windows preview</p>
 <h2>What this app edits</h2>
 <p>Workshop edits decrypted <strong>PS4</strong> Dying Light 2 character saves. Playing that PS4 game on a PS5 is supported by the intended workflow. This is not a native PS5 save editor or a PS4-to-PS5 conversion tool.</p>
 <p>The console may show one save entry while the game offers two characters. That entry is an encrypted DATA container and matching DATA.bin key file. Inside it, <code>save_main_0.sav</code>, <code>save_main_1.sav</code> and other package files can coexist. Workshop lists the character filenames so you can choose one; do not infer which character you want from the filename alone. Check its health, skills and inventory.</p>
@@ -120,8 +120,18 @@
 <p>Only after those checks does <strong>Save verified USB ZIP</strong> become available. Extract that ZIP; its PS4 folder belongs at the root of your USB drive, not inside another enclosing folder. Back up the USB's existing folder before copying. Version 0.1 does not overwrite USB files automatically. Copy the save into the console's PS4 saved-data storage and launch the PS4 game version.</p>
 <p>A matching container does not guarantee that an experimental gameplay edit works. The integrated DL2 workflow is implemented and covered by mocked service tests; a live service-to-console round trip for this app is still pending.</p>
 <h3>Errors and recovery</h3>
+<p><strong>“A worker key is available in secure storage” means only that Workshop found a saved key.</strong> Leave the empty replacement-key field alone and use Test connection to check authentication. A connection error is not automatically a rejected key.</p>
+<p>Version 0.1.3 includes its own public HTTPS root certificates. Earlier bundled builds could rely on a certificate path present on the build computer but absent on your Mac. If 0.1.2 shows only “Could not reach GarlicSaves,” install 0.1.3 and retry Test connection; your saved key and backups remain in their existing locations. The earlier generic message does not identify the exact cause on your computer.</p>
 <ul>
-<li><strong>401:</strong> the key was rejected; verify it privately.</li>
+<li><strong>TLS_CA_BUNDLE:</strong> reinstall the current release; its bundled certificate data could not be loaded.</li>
+<li><strong>TLS_CERTIFICATE / TLS_HANDSHAKE:</strong> secure connection verification or negotiation failed; authentication has not been confirmed. Do not disable certificate verification. If current-version errors persist, investigate HTTPS interception by VPN/proxy/security software.</li>
+<li><strong>DNS_LOOKUP:</strong> the app could not resolve the service hostname; check DNS/network/VPN.</li>
+<li>
+<p><strong>NETWORK_TIMEOUT / NETWORK_CONNECTION / NETWORK_UNREACHABLE:</strong> connectivity failed before authentication was confirmed; check service/network availability. Browser access and app API access can fail differently.</p>
+</li>
+<li>
+<p><strong>401:</strong> the key was rejected; verify it privately.</p>
+</li>
 <li><strong>403:</strong> authentication or job permission was denied. If the key is valid, ask GarlicSaves administrators about general save-job access.</li>
 <li><strong>Queued:</strong> a remote worker has not started; elapsed time is not progress percentage.</li>
 <li><strong>Timeout or interrupted wait:</strong> the remote job may still finish. Check the job on GarlicSaves before submitting duplicates.</li>

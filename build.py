@@ -16,7 +16,7 @@ def main():
     d.line([(350,750),(710,250)],fill='#edf4eb',width=45)
     d.polygon([(260,715),(420,805),(470,650),(350,590)],fill='#b9e26c')
     icon=assets/('Workshop.ico' if sys.platform=='win32' else 'Workshop.icns');im.save(icon)
-    args=[sys.executable,'-m','PyInstaller','--noconfirm','--clean','--windowed','--onedir','--noupx','--name',NAME,'--icon',str(icon),'--collect-data','webview','--copy-metadata','pywebview']
+    args=[sys.executable,'-m','PyInstaller','--noconfirm','--clean','--windowed','--onedir','--noupx','--name',NAME,'--icon',str(icon),'--collect-data','certifi','--collect-data','webview','--copy-metadata','pywebview']
     for file in ['index.html','User-Guide.html','README.md','USER_GUIDE.md','THIRD_PARTY_NOTICES.md','LICENSE','CHANGELOG.md']:
         args+=['--add-data',str(ROOT/file)+os.pathsep+'.']
     # Include distribution licenses for all installed runtime/build dependencies.

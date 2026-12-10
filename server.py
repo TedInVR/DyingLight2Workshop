@@ -7,7 +7,7 @@ from save_editor import Save
 import garlic_client as garlic
 
 ROOT=Path(__file__).resolve().parent
-VERSION='0.1.2'
+VERSION='0.1.3'
 MAX=128*1024*1024
 
 class App:

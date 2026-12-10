@@ -1,5 +1,5 @@
 """Public tests synthesize all save records; no player saves or keys are fixtures."""
-import base64, copy, io, json, os, struct, tempfile, threading, unittest, zipfile
+import base64, copy, io, json, os, socket, ssl, struct, tempfile, threading, unittest, zipfile
 from pathlib import Path
 from unittest.mock import patch
 from urllib import request, error
@@ -138,6 +138,41 @@ class PackageTests(unittest.TestCase):
         self.assertIn('version',json.load(request.urlopen(req)))
         req=request.Request(url+'/accept',data=b'{}',headers={'X-Workshop-Token':server.TOKEN,'Origin':'https://example.org'})
         with self.assertRaises(error.HTTPError):request.urlopen(req)
+
+class ConnectionTests(unittest.TestCase):
+    def test_bundled_roots_ignore_missing_default_path_and_keep_verification(self):
+        with patch.dict(os.environ,{'SSL_CERT_FILE':'/nonexistent/workshop-test-ca.pem','SSL_CERT_DIR':'/nonexistent/workshop-test-ca-dir'}):
+            context=garlic.tls_context()
+        self.assertTrue(context.check_hostname)
+        self.assertEqual(context.verify_mode,ssl.CERT_REQUIRED)
+        self.assertGreater(context.cert_store_stats()['x509_ca'],0)
+    def test_client_uses_explicit_https_context_and_safe_diagnostics(self):
+        for reason,code in [(ssl.SSLCertVerificationError(1,'synthetic failure'),'TLS_CERTIFICATE'),(ssl.SSLError(1,'synthetic failure'),'TLS_HANDSHAKE'),(socket.gaierror(-2,'synthetic failure'),'DNS_LOOKUP'),(TimeoutError(),'NETWORK_TIMEOUT'),(ConnectionResetError(),'NETWORK_CONNECTION'),(OSError('proxy-user:synthetic-secret@example'),'NETWORK_UNREACHABLE')]:
+            with self.subTest(code=code), patch.object(garlic.request,'build_opener') as build:
+                client=garlic.Client('synthetic-worker-key-0001')
+                https=[h for h in build.call_args.args if isinstance(h,request.HTTPSHandler)]
+                self.assertEqual(len(https),1)
+                self.assertTrue(https[0]._context.check_hostname)
+                build.return_value.open.side_effect=error.URLError(reason)
+                with self.assertRaises(garlic.ServiceError) as caught:client.test()
+                message=str(caught.exception)
+                self.assertIn(code,message)
+                for secret in ['synthetic-worker-key-0001','synthetic-secret','proxy-user']:self.assertNotIn(secret,message)
+    def test_public_probe_has_no_key_or_upload(self):
+        with patch.object(garlic.request,'build_opener') as build:
+            build.return_value.open.side_effect=error.HTTPError(garlic.BASE+'/jobs',401,'Unauthorized',{},None)
+            result=garlic.public_tls_probe()
+            req=build.return_value.open.call_args.args[0]
+            self.assertEqual(req.get_method(),'GET');self.assertIsNone(req.data)
+            self.assertFalse(req.has_header('X-worker-key'));self.assertFalse(req.has_header('Cookie'))
+            self.assertEqual(result['https_response'],401)
+            self.assertFalse(result['authenticated']);self.assertFalse(result['save_uploaded'])
+    def test_http_auth_rejection_is_distinct_from_connection_failure(self):
+        with patch.object(garlic.request,'build_opener') as build:
+            client=garlic.Client('synthetic-worker-key-0001')
+            build.return_value.open.side_effect=error.HTTPError(garlic.BASE+'/jobs',401,'Unauthorized',{},None)
+            with self.assertRaisesRegex(garlic.ServiceError,'rejected this worker key'):client.test()
+
 
 class MockClient:
     def __init__(self,files):self.files=files;self.ops=[]

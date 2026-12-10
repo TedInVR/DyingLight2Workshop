@@ -52,6 +52,9 @@ def self_test(path=None):
     for name in ('index.html','User-Guide.html','README.md','USER_GUIDE.md','THIRD_PARTY_NOTICES.md'):
         if not (server.ROOT/name).is_file():raise RuntimeError('Missing resource: '+name)
     import garlic_client
+    context=garlic_client.tls_context()
+    assert context.check_hostname and context.verify_mode==__import__('ssl').CERT_REQUIRED
+    assert context.cert_store_stats()['x509_ca']>0
     assert garlic_client.unpack(garlic_client.make_zip({'test':b'check'}))=={'test':b'check'}
     if sys.platform=='win32':
         import windows_runtime
@@ -61,6 +64,12 @@ def self_test(path=None):
     else:print(result)
 
 def main():
+    if '--network-smoke' in sys.argv:
+        import garlic_client
+        i=sys.argv.index('--network-smoke');result=json.dumps(garlic_client.public_tls_probe())
+        if len(sys.argv)>i+1:Path(sys.argv[i+1]).write_text(result)
+        else:print(result)
+        return
     if '--self-test' in sys.argv:
         i=sys.argv.index('--self-test');self_test(sys.argv[i+1] if len(sys.argv)>i+1 else None);return
     if sys.platform=='win32':

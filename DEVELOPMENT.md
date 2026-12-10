@@ -33,3 +33,7 @@ For every release, update README.md, USER_GUIDE.md, User-Guide.html and CHANGELO
 ## Not implemented in 0.1
 
 Automatic app replacement, direct USB installation, removal of inserted skill/item records, arbitrary story reset, native PS5 saves, a verified independent skill-point editor, trophy repair, exact continuous hold-R1 jump confirmation and a live DL2 GarlicSaves round trip. Keep these limits visible rather than silently treating an experiment as a finished implementation.
+
+## Bundled HTTPS regression
+
+`garlic_client.tls_context()` explicitly loads certifi public roots and optionally adds default configured roots; hostname checking and CERT_REQUIRED stay enabled. certifi is imported lazily so offline parsing does not require networking setup. PyInstaller collects the bundle explicitly. Self-tests assert nonempty trusted roots, and every packaged executable runs `--network-smoke` against the fixed API endpoint with no key, account or save. HTTP status only proves a TLS response, not successful authentication or job permission. Connection messages use fixed reason codes, never raw exception text that could expose proxy credentials or request details.

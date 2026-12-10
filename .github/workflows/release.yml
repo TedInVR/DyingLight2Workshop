@@ -52,11 +52,17 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "Self-test failed: $($p.ExitCode)" }
           if (-not (Test-Path windows-smoke.json)) { throw 'Self-test did not produce its report.' }
           Get-Content windows-smoke.json
+          $p = Start-Process -FilePath '.\dist\Dying Light 2 Workshop\Dying Light 2 Workshop.exe' -ArgumentList '--network-smoke', "$pwd\windows-network-smoke.json" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Bundled HTTPS probe failed: $($p.ExitCode)" }
+          if (-not (Test-Path windows-network-smoke.json)) { throw 'Bundled HTTPS probe did not produce its report.' }
+          Get-Content windows-network-smoke.json
       - name: Smoke-test Mac executable
         if: runner.os == 'macOS'
         run: |
           'dist/Dying Light 2 Workshop.app/Contents/MacOS/Dying Light 2 Workshop' --self-test mac-smoke.json
           cat mac-smoke.json
+          'dist/Dying Light 2 Workshop.app/Contents/MacOS/Dying Light 2 Workshop' --network-smoke mac-network-smoke.json
+          cat mac-network-smoke.json
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.label }}

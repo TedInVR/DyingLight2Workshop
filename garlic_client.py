@@ -1,5 +1,5 @@
 """Opt-in GarlicSaves API client. Credentials are stored privately in the operating system credential store."""
-import hashlib,io,json,os,re,stat,struct,threading,time,uuid,zipfile
+import hashlib,io,json,os,re,stat,struct,threading,time,uuid,zipfile,socket,ssl
 from pathlib import Path,PurePosixPath
 from urllib import request,error
 import backup_storage
@@ -9,6 +9,43 @@ import ps4_backups
 BASE='https://garlicsaves.com/api/v1'
 LIMIT=128*1024*1024
 class ServiceError(ValueError):pass
+
+def tls_context():
+    """Use bundled public roots; never rely on a build machine's CA path."""
+    try:
+        import certifi
+        context=ssl.create_default_context(cafile=certifi.where())
+    except (ImportError,OSError,ssl.SSLError):
+        raise ServiceError('Workshop could not load its bundled HTTPS certificates. Reinstall the current app release. [TLS_CA_BUNDLE]') from None
+    # Retain any additional OS/Python-configured roots where available.
+    try:context.load_default_certs()
+    except (OSError,ssl.SSLError):pass
+    return context
+
+def connection_error(exc):
+    reason=exc.reason if isinstance(exc,error.URLError) else exc
+    if isinstance(reason,ssl.SSLCertVerificationError):
+        return ServiceError('The HTTPS certificate for GarlicSaves could not be verified. Your key was not authenticated. Install the current Workshop release; if this persists, check whether a VPN/proxy or security software is intercepting HTTPS. [TLS_CERTIFICATE]')
+    if isinstance(reason,ssl.SSLError):
+        return ServiceError('The secure HTTPS connection to GarlicSaves failed before authentication. Your key has not been rejected. [TLS_HANDSHAKE]')
+    if isinstance(reason,socket.gaierror):
+        return ServiceError('Could not resolve garlicsaves.com. Check your DNS/network or VPN connection, then retry. [DNS_LOOKUP]')
+    if isinstance(reason,TimeoutError):
+        return ServiceError('The connection to GarlicSaves timed out. The service or network may be busy; this does not establish whether your key is valid. [NETWORK_TIMEOUT]')
+    if isinstance(reason,(ConnectionRefusedError,ConnectionResetError)):
+        return ServiceError('The connection to GarlicSaves was refused or reset. Check service availability or your network/VPN, then retry. [NETWORK_CONNECTION]')
+    return ServiceError('Could not reach the GarlicSaves HTTPS endpoint. Authentication was not confirmed. Check your network/VPN and retry. [NETWORK_UNREACHABLE]')
+
+def public_tls_probe():
+    """Connectivity only: sends no key, cookies, account data or save files."""
+    opener=request.build_opener(NoRedirect(),request.HTTPSHandler(context=tls_context()))
+    req=request.Request(BASE+'/jobs',headers={'User-Agent':'DyingLight2Workshop-ConnectivityCheck','Accept':'application/json'})
+    try:
+        with opener.open(req,timeout=30) as response:status=response.status
+    except error.HTTPError as exc:
+        status=exc.code;exc.close()
+    except (error.URLError,TimeoutError,OSError) as exc:raise connection_error(exc) from None
+    return {'status':'ok','https_response':status,'authenticated':False,'save_uploaded':False}
 
 class NoRedirect(request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):raise ServiceError('GarlicSaves redirected the request. No credentials were forwarded. Please check service availability.')
@@ -127,7 +164,7 @@ def encrypted_files(files,account,title,savename='DATA'):
 class Client:
     def __init__(self,key):
         if not isinstance(key,str) or not re.fullmatch(r'[A-Za-z0-9_-]{16,256}',key.strip()):raise ServiceError('Enter the worker key issued by GarlicSaves.')
-        self.key=key.strip();self.opener=request.build_opener(NoRedirect())
+        self.key=key.strip();self.opener=request.build_opener(NoRedirect(),request.HTTPSHandler(context=tls_context()))
     def call(self,path,data=None,ctype=None,binary=False):
         if not re.fullmatch(r'/jobs(?:/[A-Za-z0-9_-]{1,100}(?:/result)?)?',path):raise ServiceError('Invalid service endpoint.')
         headers={'X-Worker-Key':self.key,'Accept':'application/zip' if binary else 'application/json','User-Agent':'DyingLight2Workshop'}
@@ -143,7 +180,7 @@ class Client:
             if e.code==403:raise ServiceError('GarlicSaves denied access. Check your worker key. If it is valid, ask GarlicSaves administrators to enable general save-job API access for this key.') from None
             if e.code==429:raise ServiceError('GarlicSaves is busy or rate-limiting requests. Please try later.') from None
             raise ServiceError('GarlicSaves returned HTTP '+str(e.code)+'. Check the job on the GarlicSaves website.') from None
-        except (error.URLError,TimeoutError,OSError):raise ServiceError('Could not reach GarlicSaves. Check your internet connection and service availability.') from None
+        except (error.URLError,TimeoutError,OSError) as exc:raise connection_error(exc) from None
         except (ValueError,UnicodeError):raise ServiceError('GarlicSaves returned an unexpected response.') from None
     def test(self):
         value=self.call('/jobs')

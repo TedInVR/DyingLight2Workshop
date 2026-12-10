@@ -1,6 +1,6 @@
 # Dying Light 2 Workshop — User Guide
 
-Version 0.1.2 · Experimental Mac and Windows preview
+Version 0.1.3 · Experimental Mac and Windows preview
 
 ## What this app edits
 
@@ -146,6 +146,16 @@ Only after those checks does **Save verified USB ZIP** become available. Extract
 A matching container does not guarantee that an experimental gameplay edit works. The integrated DL2 workflow is implemented and covered by mocked service tests; a live service-to-console round trip for this app is still pending.
 
 ### Errors and recovery
+
+**“A worker key is available in secure storage” means only that Workshop found a saved key.** Leave the empty replacement-key field alone and use Test connection to check authentication. A connection error is not automatically a rejected key.
+
+Version 0.1.3 includes its own public HTTPS root certificates. Earlier bundled builds could rely on a certificate path present on the build computer but absent on your Mac. If 0.1.2 shows only “Could not reach GarlicSaves,” install 0.1.3 and retry Test connection; your saved key and backups remain in their existing locations. The earlier generic message does not identify the exact cause on your computer.
+
+- **TLS_CA_BUNDLE:** reinstall the current release; its bundled certificate data could not be loaded.
+- **TLS_CERTIFICATE / TLS_HANDSHAKE:** secure connection verification or negotiation failed; authentication has not been confirmed. Do not disable certificate verification. If current-version errors persist, investigate HTTPS interception by VPN/proxy/security software.
+- **DNS_LOOKUP:** the app could not resolve the service hostname; check DNS/network/VPN.
+- **NETWORK_TIMEOUT / NETWORK_CONNECTION / NETWORK_UNREACHABLE:** connectivity failed before authentication was confirmed; check service/network availability. Browser access and app API access can fail differently.
+
 
 - **401:** the key was rejected; verify it privately.
 - **403:** authentication or job permission was denied. If the key is valid, ask GarlicSaves administrators about general save-job access.
