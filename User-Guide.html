@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Dying Light 2 Workshop — User Guide</title><style>body{font:16px/1.65 system-ui;max-width:900px;margin:35px auto;padding:0 25px;background:#101713;color:#edf4eb}h1,h2,h3{color:#b9e26c}a{color:#c8e894}table{border-collapse:collapse;width:100%}td,th{border:1px solid #526254;padding:9px;text-align:left}code,pre{background:#243127;padding:3px;overflow-wrap:anywhere}pre{padding:12px}</style><h1>Dying Light 2 Workshop — User Guide</h1>
+<p>Version 0.1.0 · Experimental Mac and Windows preview</p>
+<h2>What this app edits</h2>
+<p>Workshop edits decrypted <strong>PS4</strong> Dying Light 2 character saves. Playing that PS4 game on a PS5 is supported by the intended workflow. This is not a native PS5 save editor or a PS4-to-PS5 conversion tool.</p>
+<p>The console may show one save entry while the game offers two characters. That entry is an encrypted DATA container and matching DATA.bin key file. Inside it, <code>save_main_0.sav</code>, <code>save_main_1.sav</code> and other package files can coexist. Workshop lists the character filenames so you can choose one; do not infer which character you want from the filename alone. Check its health, skills and inventory.</p>
+<p>Version 0.1 enables writes for <code>Patch30_v141</code> only. GarlicSaves container processing supports CUSA12584 initially. An unrecognized build or region is a reason to stop and investigate, not rename files.</p>
+<h2>Install and launch</h2>
+<p>Download the latest release ZIP for Windows, Apple Silicon Mac, or Intel Mac. Extract the complete archive.</p>
+<ul>
+<li><strong>Mac:</strong> run <code>Install-Mac.command</code>. The app and separate Development folder go in Applications. If you install manually, drag both folders there. Quit the running app before replacing it. These builds require macOS 15 or later, are ad-hoc signed and are not Apple notarized.</li>
+<li><strong>Windows:</strong> run <code>Install-Windows.cmd</code>. This installs the complete app folder in your per-user Programs folder and creates a desktop shortcut. Keep its <code>_internal</code> runtime files with the executable. Microsoft Edge WebView2 Runtime is required; a separate Python installation is not.</li>
+</ul>
+<p>The first launch explains experimental-save risks and optional online processing. Acceptance is stored locally, so returning users are not repeatedly interrupted. Help contains the guide, an update link and About. Check for Updates opens the latest GitHub release; this first version does not silently replace the app. Reinstalling preserves the per-user backup folder and OS credential entry.</p>
+<h2>Back up before testing</h2>
+<p>Copy the entire original <code>PS4/SAVEDATA/account/CUSA12584</code> folder to a safe location. Include DATA and DATA.bin. That backup protects both characters.</p>
+<p>Workshop additionally snapshots every opened/exported save, and the complete encrypted pair before an API decryption request. Backups are append-only and checksum verified. They live under:</p>
+<ul>
+<li>Mac: <code>~/Library/Application Support/Dying Light 2 Workshop/Backups</code></li>
+<li>Windows: <code>%LOCALAPPDATA%/Dying Light 2 Workshop/Backups</code></li>
+</ul>
+<p>Use <strong>File → Backups</strong> to open that folder. Do not delete the original console-format backup after obtaining a decrypted <code>.sav</code>; it serves a different purpose. Restoring the entire old DATA pair also restores both characters to that backup's point in time.</p>
+<h2>Open a save</h2>
+<p>Use <strong>Open save → Open decrypted save / ZIP</strong>. You may select multiple decrypted <code>save_main_N.sav</code> files, or a single ZIP containing one complete decrypted package including <code>sce_sys/param.sfo</code>.</p>
+<p>The app validates the serialization and makes an automatic backup before opening. Choose the character in the dropdown. Changing characters clears the staged preview. The package label indicates whether you have a complete package for GarlicSaves or a standalone file for the external Save Wizard workflow.</p>
+<p>An individual Save Wizard export lacks the container metadata required for fresh encryption. Do not invent or borrow <code>sce_sys</code> from a different save. For the integrated workflow, decrypt the original complete DATA pair or open a complete decrypted ZIP.</p>
+<h2>Broom and Paraglider</h2>
+<p>The flight test established that inserting the broom alone is insufficient on the early character. Adding the <strong>base Paraglider skill and buff</strong> made it fly.</p>
+<ol>
+<li>Open your target character.</li>
+<li>Choose <strong>Open broom donor</strong>, selecting your own decrypted character that already has the working broom. It must have the same serialization version.</li>
+<li>Select <strong>Add broom from donor</strong> and <strong>Unlock base Paraglider</strong>. If the target already has a broom, only the unlock may be necessary.</li>
+<li>Preview, export/encrypt, load the game and equip the broom yourself.</li>
+</ol>
+<p>The transplant copies the broom's linked item records into the carried equipment container, keeps existing items and does not copy donor missions, account identity or the rest of its inventory. The inventory inspector is read-only. The app does not bundle another player's save or a personal donor template.</p>
+<p>The broom consumes stamina. <strong>High stamina</strong> is a separate option; its new values still need console testing. Test flight from a suitable height as you normally do, and keep a backup. Workshop does not claim infinite flight, no fall damage or an invulnerability feature.</p>
+<h2>Health, stamina, immunity and jump</h2>
+<p>All edit options start unchecked. Selecting <strong>High health</strong> or <strong>High stamina</strong> sets the respective skill level and buff stack to <strong>1169</strong>, matching the researched modded save. It does not increase those stacks beyond that donor. These are internal upgrade counts, not literal health/stamina points. The old character displayed roughly 23,560 maximum health/stamina; the new character may differ because other bonuses are not copied. Current health is not automatically refilled.</p>
+<p><strong>High current immunity</strong> writes the donor's stored current value, approximately <strong>71.45</strong>. The game presents immunity with its own scale. This first implementation does not establish that the maximum capacity or timer will remain elevated after recalculation or reload.</p>
+<p><strong>Super jump candidate</strong> sets <code>height_jump_skill</code> to stack <strong>255</strong>, compared with 1 in the early save. It leaves the ordinary jump skill level alone. This matches the donor's buff but has not yet been confirmed to reproduce continuous upward movement while holding R1. It is an experiment, not a verified recreation of that exact behavior.</p>
+<p>Apply each feature separately when diagnosing behavior. After loading, check values, movement, stamina consumption, then save/reload to test persistence. Report the exact observed behavior and game build.</p>
+<h2>Combat points, parkour points and inhibitors</h2>
+<p>This preview exposes <strong>additional combat/parkour proficiency levels</strong> as an experimental route toward more available skill points. It adds the chosen level count to the existing bucket, up to 25. It does not directly unlock every skill or modify earned XP.</p>
+<p>There is not yet a separately verified “add N unspent skill points” field. The game may reconcile the proficiency level against XP or recalculate available points. Do not assume one added level produces one spendable point until a console test establishes that. Start with one level and inspect available points, earn some XP, save, then reload.</p>
+<p><strong>Set carried inhibitor amount</strong> changes the inventory amount only, within 0–126. It does not rewrite collected-inhibitor progression counters, grant every health/stamina upgrade or claim that inhibitor spending will behave normally. This option also needs testing. Leave it unchecked unless testing it specifically.</p>
+<h2>Trophies: what we know and what we do not</h2>
+<p>Relevant requirements include:</p>
+<table>
+<thead>
+<tr>
+<th>Trophy</th>
+<th>Relevant normal-game action</th>
+<th>Why an edit may matter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Combat Master</td>
+<td>Reach maximum combat proficiency</td>
+<td>Writing a completed value may bypass the earned-level event.</td>
+</tr>
+<tr>
+<td>Parkour Master</td>
+<td>Reach maximum parkour proficiency</td>
+<td>Same concern for parkour.</td>
+</tr>
+<tr>
+<td>Fit as a Fiddle</td>
+<td>Reach maximum health</td>
+<td>Artificial upgrade levels may bypass the normal inhibitor-upgrade trigger.</td>
+</tr>
+<tr>
+<td>Ironheart</td>
+<td>Reach maximum stamina</td>
+<td>Same concern for stamina.</td>
+</tr>
+<tr>
+<td>First Shot</td>
+<td>Use an inhibitor for the first time</td>
+<td>Editing inventory or upgrade state is not the same as performing that action.</td>
+</tr>
+</tbody>
+</table>
+<p>These are <strong>possible trigger risks</strong>, not demonstrated permanent lockouts caused by Workshop. The app does not edit platform trophy records and cannot guarantee a trophy will unlock after restoring values. There is no blanket claim that every save edit disables trophies.</p>
+<p>The publisher's <a href="https://steamcommunity.com/stats/534380/achievements">achievement listing on Steam</a> documents the proficiency and first-inhibitor requirements; the <a href="https://www.powerpyx.com/dying-light-2-trophy-guide-roadmap/">PlayStation trophy guide</a> describes the PS4/PS5 health and stamina requirements. Platform behavior and game patches can differ. Keep a clean pre-edit backup if trophies matter, and prefer earning the relevant milestones normally before experimenting.</p>
+<h2>Preview, export and restoration</h2>
+<p>Choose <strong>Preview &amp; validate edits</strong>. Review the list and output checksum. Validation verifies known record boundaries and length wrappers and proves that original unrelated records survived unchanged. It does not run the game or prove trophy behavior.</p>
+<p>Until you export, unchecking an option and previewing again returns that feature to the opened file's value. Every preview is rebuilt from that baseline. An unchecked option preserves a cheat that was already present in the opened file; unchecked does not mean “remove all prior cheats.”</p>
+<p>After previewing:</p>
+<ul>
+<li><strong>Export edited .sav:</strong> for importing into the correct internal file through Save Wizard.</li>
+<li><strong>Save restoration record:</strong> stores the earlier numerical values changed by this edit in a small JSON file. Save this alongside the edited file before testing.</li>
+<li><strong>Export decrypted package:</strong> produces a complete ZIP with only the selected character replaced, if metadata is available.</li>
+<li><strong>Encrypt with GarlicSaves:</strong> submits that complete package and verifies the returned encrypted container.</li>
+</ul>
+<p>To undo individual numerical edits <strong>after playing further</strong>, open your latest decrypted character, go to <strong>Restore values</strong>, load the saved record, check the fields you want to restore, and preview. Current story and unrelated inventory remain intact. Review carefully: restored earlier values can remove legitimate numerical gains made since that record was created.</p>
+<p>Restoration records cover modified existing stat, buff, skill-level, proficiency and inhibitor fields. They do not remove newly created broom/Paraglider records. A full pre-edit backup is required to reverse that whole insertion experiment. They do not reset or repair trophies. Never use another character's restoration record without understanding the earlier values it contains.</p>
+<h2>External Save Wizard workflow</h2>
+<ol>
+<li>Open the encrypted save's <strong>Advanced Mode</strong> and select the correct internal character file in <strong>Current file</strong>.</li>
+<li>Export that decrypted file, open it in Workshop, preview and export the edited copy.</li>
+<li>Back in Advanced Mode, select the same internal filename and use <strong>Import File</strong>.</li>
+<li>Use <strong>Apply</strong> to commit/re-encrypt, then copy the save container back to the console.</li>
+</ol>
+<p>In the tested Save Wizard installation, Import File did not enable Apply by itself. Retyping the selected first hexadecimal <code>F</code> <strong>with the same <code>F</code> value</strong> enabled Apply, after which Import File and Apply worked. Do not change an arbitrary byte to a different value. If anything is unclear, stop and use the backed-up copy.</p>
+<p>In that installation, exporting again before Apply returned the original data, even after importing a changed file. That was not proof that the import failed. The in-game broom test succeeded after Apply. Avoid repeating a misleading re-export loop. A renamed experimental export is not automatically evidence of an import error.</p>
+<h2>Integrated GarlicSaves workflow</h2>
+<h3>Set up a key</h3>
+<p>Workshop attempts to read its saved worker key and, if none exists, reuse the <strong>Dead Island 2 Workshop</strong> worker key from the same computer's Keychain/Credential Manager. The operating system may request credential access. A key saved on your Mac is not automatically available on your Windows PC.</p>
+<p>You may also enter the key in <strong>GarlicSaves → Save key securely</strong>. It is saved in the OS secure credential store, not a settings file, repository or app download. Setup opens <a href="https://garlicsaves.com/contribute">GarlicSaves Contribute</a> in your browser. The app does not include Ted's personal key.</p>
+<p><strong>Test connection</strong> checks authentication and sends no save. Per the service's <a href="https://github.com/earthonion/HTOS-web/blob/main/API.md">API documentation</a>, general save-job API access may need administrator enablement for each key. Authentication success is not proof that decryption/encryption jobs are permitted. Workshop cannot bypass the service's access policy or guarantee an old key remains eligible.</p>
+<h3>Decrypt</h3>
+<p>In <strong>GarlicSaves</strong>, choose DATA and DATA.bin together from the same PS4 save folder. The app validates the pair, backs it up locally, uploads it and requests decrypted metadata too. Queue status shows elapsed time, not an estimate of completion. Keep the app open.</p>
+<p>When complete, Workshop opens the package and lists its character files. Select the right one and make your edits. All other package files remain available for encryption. The full decrypted download is retained in <code>ServiceResults</code> next to Backups.</p>
+<h3>Encrypt and transfer</h3>
+<p>Preview edits, then choose <strong>Encrypt with GarlicSaves</strong>. Workshop uploads the complete package with its original account identity, downloads the result, then performs a <strong>fresh decryption</strong> to compare the actual account, title, all game-data files and keystone. If a known account-byte-order reversal is observed, it retries that specific correction once. A mismatch stops the operation; diagnostic results are retained.</p>
+<p>Only after those checks does <strong>Save verified USB ZIP</strong> become available. Extract that ZIP; its PS4 folder belongs at the root of your USB drive, not inside another enclosing folder. Back up the USB's existing folder before copying. Version 0.1 does not overwrite USB files automatically. Copy the save into the console's PS4 saved-data storage and launch the PS4 game version.</p>
+<p>A matching container does not guarantee that an experimental gameplay edit works. The integrated DL2 workflow is implemented and covered by mocked service tests; a live service-to-console round trip for this app is still pending.</p>
+<h3>Errors and recovery</h3>
+<ul>
+<li><strong>401:</strong> the key was rejected; verify it privately.</li>
+<li><strong>403:</strong> authentication or job permission was denied. If the key is valid, ask GarlicSaves administrators about general save-job access.</li>
+<li><strong>Queued:</strong> a remote worker has not started; elapsed time is not progress percentage.</li>
+<li><strong>Timeout or interrupted wait:</strong> the remote job may still finish. Check the job on GarlicSaves before submitting duplicates.</li>
+<li><strong>Wrong account / content mismatch:</strong> do not copy a diagnostic attempt ZIP to USB. Only use the verified-result download.</li>
+<li><strong>Console error:</strong> photograph the exact code and state whether it happened during copying or loading. Restore the untouched whole DATA pair for recovery.</li>
+</ul>
+<p>No networking occurs during normal local parsing or editing. Only explicit service actions send saves to GarlicSaves; opening the update/setup page uses your browser.</p></html>

@@ -1,0 +1,85 @@
+name: Test, build and publish Mac and Windows
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            label: Windows-x64
+          - os: macos-15
+            label: Mac-AppleSilicon
+          - os: macos-15-intel
+            label: Mac-Intel
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies
+        run: python -m pip install -r requirements-desktop.txt Markdown==3.10.2
+      - name: Keep offline guide synchronized
+        run: |
+          python render_guide.py
+          git diff --exit-code -- User-Guide.html
+      - name: Test core, service and UI
+        run: |
+          python -m unittest -v test_workshop.py
+          npm ci --ignore-scripts
+          npm test
+      - name: Build platform app
+        run: python build.py
+      - name: Smoke-test Windows executable
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath '.\dist\Dying Light 2 Workshop\Dying Light 2 Workshop.exe' -ArgumentList '--self-test', "$pwd\windows-smoke.json" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Self-test failed: $($p.ExitCode)" }
+          if (-not (Test-Path windows-smoke.json)) { throw 'Self-test did not produce its report.' }
+          Get-Content windows-smoke.json
+      - name: Smoke-test Mac executable
+        if: runner.os == 'macOS'
+        run: |
+          'dist/Dying Light 2 Workshop.app/Contents/MacOS/Dying Light 2 Workshop' --self-test mac-smoke.json
+          cat mac-smoke.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.label }}
+          path: release-assets/*
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Publish only after every platform succeeds
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          version=$(python -c 'import server; print(server.VERSION)')
+          tag="v$version"
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" --target "$GITHUB_SHA" --title "Dying Light 2 Workshop $version — experimental preview" --notes-file RELEASE_NOTES.md --prerelease
+          fi
+          gh release upload "$tag" release-assets/* --clobber

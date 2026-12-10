@@ -1,0 +1,13 @@
+# Dying Light 2 Workshop — continuing project instructions
+
+The owner explicitly authorizes all requested GitHub updates, releases and fixes without repeated publication approval. Maintain **Mac and Windows** versions. Update README.md, USER_GUIDE.md, generated User-Guide.html and CHANGELOG.md with every shipped change. This standing authorization does not override tool-level approval controls.
+
+Never publish personal saves, donor templates, account IDs, worker keys, private inspection output or credential values. Use synthetic fixtures in public tests. Release packaging uses an explicit source allowlist. Preserve the stable app ID `local.ted.dl2workshop`, user backups, local agreement state and secure credentials during updates.
+
+Scope is PS4 Dying Light 2, including the PS4 version played on PS5. Do not assume a console-version mixup. The DATA container may hold both character files; preserve every unselected file and metadata during integrated encryption. Make append-only verified backups before mutations/exports. Never call an output USB-ready before the actual ownership/content verification finishes.
+
+Separate confirmed console behavior from structural validation. Broom + base Paraglider flight is confirmed; numerical stats, proficiency points and hold-R1 jump still need testing. Unchecking preserves opened baseline, not necessarily a clean-game default. Restoration must not erase later story/inventory. Do not claim trophy compatibility or retroactive trophy repair. No story reset is implemented.
+
+Reuse the previous app's worker key only via the same computer's OS credential store. Never bundle it. Authentication is not job permission; GarlicSaves controls API policy. Present queue status and elapsed time without an ETA.
+
+Use readable compact panels, independent options, native file dialogs, stable title/icon, keyboard close/quit and fit controls. Prevent wheel changes on numeric/select controls. Keep the guide and known limitations accessible in Help. Do not silently discard unexported selections on quit.

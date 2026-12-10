@@ -1,0 +1,35 @@
+# Development and validation
+
+## Architecture
+
+`save_reader.py` reads embedded SGDd definitions and SGDs object records. Unknown encodings remain opaque. `save_editor.py` patches only known fields and length wrappers and retains all unrelated records verbatim. Writes are gated to the researched Patch30_v141 build. `server.py` owns a single local session, previews from the unchanged baseline and preserves other files in complete packages. `desktop.py` supplies native dialogs, menus and export handling through pywebview. The loopback backend requires a random session token and exact host/origin; no remote web assets are loaded.
+
+`garlic_client.py`, credential storage, backup helpers and Windows runtime diagnostics originate from the owner's Dead Island 2 Workshop project. The DL2 adapter handles multiple character files, DATA naming and local key migration. API encryption verification compares every non-sce_sys file plus keystone and actual account/title. API keys and save data are never logged. Uploads are explicit user actions. No credential is provided by CI.
+
+## Binary constraints
+
+Object references are scoped to each SGDD component, not globally unique. Broom transfer traverses and clones every known pointer dependency, remaps identifiers and checks source/target schema equality. New base skill/buff records use matching target definitions. Variable-length edits update the SGDS stream, inner wrappers, outer component length and root PH length. Post-edit parsing validates stream boundaries and proves all original unrelated records remain byte-identical.
+
+The inventory snapshot/cache is preserved, as in the successful console test. That is not proof of a generalized cache-generation algorithm. Code 2 is a byte, code 8 is a signed 64-bit integer for the observed schemas; unfamiliar field encodings stop decoding. Do not guess fields simply because their values look plausible.
+
+Health/stamina enhancement updates both skill level and buff stack. Exact displayed maxima are not inferred solely from these stacks. Immunity edits the current HealthState field, not a verified permanent maximum. Proficiency levels are an experiment; the separate independent unspent-point field has not been established. Never label these as console-tested.
+
+## Run and test
+
+- Core tests: `python -m unittest -v test_workshop.py` (standard library only).
+- DOM interaction tests: `npm install --ignore-scripts`, then `npm test`.
+- Browser UI/backend: `python server.py`.
+- Native shell: install `requirements-desktop.txt`, then `python desktop.py`.
+- Build on the target operating system: `python build.py`.
+
+The release workflow runs tests on Windows x64, Intel macOS and Apple Silicon macOS, builds bundled apps and smoke-tests the actual executables. Only if all platforms succeed does a separate job publish the release assets. Frozen self-tests verify resources/runtime, not a live console or an interactive visual session. Mac signatures are ad-hoc, not notarized.
+
+Keep private fixture tests outside the repository. Public tests must synthesize their record definitions and payloads. Existing local integration verified exact reproduction of the earlier broom+glider candidate, changes limited to intended records, restoration of all six numerical high-stat/jump fields and preservation of unrelated records. Never add local research hashes, save contents or inspection JSON to a public commit merely to demonstrate those checks.
+
+## Documentation and maintenance
+
+For every release, update README.md, USER_GUIDE.md, User-Guide.html and CHANGELOG.md together, then bump `server.VERSION`. `render_guide.py` generates the offline guide from Markdown. Keep documentation truthful about current build outputs and pending game tests. Keep installers/source packaging in sync when adding modules. Public release archives must never recursively copy a developer's working directory.
+
+## Not implemented in 0.1
+
+Automatic app replacement, direct USB installation, removal of inserted skill/item records, arbitrary story reset, native PS5 saves, a verified independent skill-point editor, trophy repair, exact continuous hold-R1 jump confirmation and a live DL2 GarlicSaves round trip. Keep these limits visible rather than silently treating an experiment as a finished implementation.
