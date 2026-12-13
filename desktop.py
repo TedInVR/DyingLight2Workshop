@@ -4,6 +4,10 @@ from pathlib import Path
 import server, backup_storage, updater
 
 RELEASES='https://github.com/TedInVR/DyingLight2Workshop/releases'
+def quit_trace(message):
+    if '--quit-smoke' in sys.argv:
+        import logging
+        logging.getLogger('pywebview').debug(message)
 class NativeBridge:
     """Expose only intended actions; never traverse the GUI module or window."""
     ACTIONS=('scan_usb_saves','choose_usb_drive','open_usb_save','save_file',
@@ -93,6 +97,7 @@ class DesktopAPI:
     def set_dirty(self,value):
         self.dirty=bool(value)
     def close_app(self,dirty=None):
+        quit_trace('close_app requested')
         if dirty is not None:self.dirty=bool(dirty)
         # Native closing callbacks must never wait for JS, dialogs or disk I/O.
         with self.close_lock:
@@ -100,6 +105,7 @@ class DesktopAPI:
             self.close_pending=True
         threading.Thread(target=self._finish_close,daemon=True).start()
     def _finish_close(self):
+        quit_trace('close worker started')
         try:
             # Let in-flight bridge replies finish before disposing WebKit/WebView2.
             # This runs off the GUI thread, after the native callback has returned.
@@ -119,10 +125,12 @@ class DesktopAPI:
             if self.update and self.update.view().get('ready') and (self.reopen_update or updater.automatic()) and not self.update_handoff:
                 self.update.launch_installer(reopen=self.reopen_update)
                 self.update_handoff=True
+            quit_trace('destroying window')
             self.close_preapproved=True
             self.update_stop.set()
             self.window.destroy()
-        except Exception:
+        except Exception as exc:
+            quit_trace('close worker error: '+repr(exc))
             # Never silently discard edits if the window could not answer.
             if self.update:self.update.notify('Could not finish quitting. Please try again.',status='error')
         finally:
@@ -138,6 +146,7 @@ class DesktopAPI:
             import subprocess
             subprocess.Popen(['open',str(folder)])
     def closing(self):
+        quit_trace('native closing event')
         if self.close_preapproved:return True
         self.close_app()
         return False
@@ -213,13 +222,17 @@ def main():
         def exercise_close():
             # Drive the real native event loop, not mocked Window methods.
             mode=sys.argv[sys.argv.index('--quit-smoke')+1]
+            quit_trace('loaded exercise: '+mode)
             if mode=='keyboard':
                 window.run_js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'q',metaKey:true,bubbles:true}))")
             elif sys.platform=='darwin':
                 from webview.platforms.cocoa import BrowserView
                 from PyObjCTools import AppHelper
-                if mode=='native':AppHelper.callAfter(BrowserView.instances[window.uid].window.performClose_,None)
-                else:AppHelper.callAfter(BrowserView.app.terminate_,None)
+                def native_action():
+                    quit_trace('executing native action: '+mode)
+                    if mode=='native':BrowserView.instances[window.uid].window.performClose_(None)
+                    else:BrowserView.app.terminate_(None)
+                AppHelper.callAfter(native_action)
             else:window.destroy()
         window.events.loaded+=exercise_close
     def page(name):window.evaluate_js('page('+json.dumps(name)+')')

@@ -108,4 +108,4 @@ If an older version freezes while quitting, Force Quit it when no save operation
 
 Startup fixes restrict the native bridge to intended actions and avoid reverse DNS for the loopback server. The asynchronous quit worker drains pending bridge replies before disposing the browser view.
 
-Open the installed Mac app from Applications. Packaged Mac lifecycle checks now launch through the normal macOS application launcher.
+Open the installed Mac app from Applications. Packaged Mac lifecycle checks launch through the normal macOS application launcher and record test-only quit diagnostics on failure.
