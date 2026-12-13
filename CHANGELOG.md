@@ -2,6 +2,8 @@
 
 ## 0.3.2
 
+- Restrict the native bridge to intended actions, drain pending replies before closing, and avoid reverse DNS lookup when starting the local server.
+
 - Fix native quitting deadlock: no JavaScript, modal dialogs or update copying inside the synchronous close callback; repeated quit requests share one worker.
 - Preserve active-job and unsaved-edit guards, update install/reopen behavior, and close the local server cleanly.
 - Add packaged GUI tests for native window close, Mac application quit and Command-Q bridge behavior, with bounded timeouts.
@@ -62,7 +64,3 @@
 - Added per-value numerical restoration records and append-only input/export backups.
 - Added opt-in GarlicSaves decrypt/encrypt with secure local key reuse and actual result ownership/content verification.
 - Added README, in-app User Guide, developer notes, synthetic tests, privacy-aware packaging and documented trophy limits.
-
-Quit preparation also waits briefly for pending window replies before disposing the browser view, so a keyboard or update-button request cannot leave its reply thread waiting on a closed window. This happens outside the native close callback.
-
-The native bridge now exposes only the intended app actions. Internal GUI objects are private to Python, preventing recursive startup inspection that could delay readiness and keyboard handling.

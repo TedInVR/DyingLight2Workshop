@@ -106,6 +106,4 @@ Launching Workshop and local-file editing do not read Keychain. The first Garlic
 
 If an older version freezes while quitting, Force Quit it when no save operation is running, then use the bootstrap command above once. It installs the fixed app in Applications without using Downloads.
 
-Quit preparation also waits briefly for pending window replies before disposing the browser view, so a keyboard or update-button request cannot leave its reply thread waiting on a closed window. This happens outside the native close callback.
-
-The native bridge now exposes only the intended app actions. Internal GUI objects are private to Python, preventing recursive startup inspection that could delay readiness and keyboard handling.
+Startup fixes restrict the native bridge to intended actions and avoid reverse DNS for the loopback server. The asynchronous quit worker drains pending bridge replies before disposing the browser view.

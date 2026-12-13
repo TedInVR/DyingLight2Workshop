@@ -1,6 +1,7 @@
 """Loopback-only desktop backend. No source-save overwrite endpoints."""
 import argparse, base64, hashlib, json, os, re, secrets, struct, sys, threading, time, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from socketserver import TCPServer
 from pathlib import Path, PurePosixPath
 import backup_storage, credential_store, usb_saves, ps4_backups
 from save_editor import Save
@@ -261,8 +262,14 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200,result)
         except (ValueError,KeyError,TypeError,OSError,struct.error) as exc:self.reply(400,{'error':str(exc)})
 
+class LoopbackServer(ThreadingHTTPServer):
+    def server_bind(self):
+        # HTTPServer otherwise reverse-resolves 127.0.0.1 on the startup thread.
+        TCPServer.server_bind(self)
+        self.server_name='localhost';self.server_port=self.server_address[1]
+
 def launch(ready=None):
-    app.initialize();http=ThreadingHTTPServer(('127.0.0.1',0),Handler)
+    app.initialize();http=LoopbackServer(('127.0.0.1',0),Handler)
     url='http://127.0.0.1:'+str(http.server_port)+'/'
     if ready:Path(ready).write_text(url)
     return http,url

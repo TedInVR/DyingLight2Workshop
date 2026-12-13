@@ -14,6 +14,11 @@ class CredentialLifecycleTests(unittest.TestCase):
         app.initialize();app.store.load.assert_not_called()
         app.client();app.client();app.store.load.assert_called_once()
         self.assertTrue(app.key_checked)
+    def test_loopback_server_startup_does_not_resolve_dns(self):
+        with patch('socket.getfqdn',side_effect=AssertionError('No reverse DNS for loopback')):
+            http=server.LoopbackServer(('127.0.0.1',0),server.Handler)
+            try:self.assertGreater(http.server_port,0)
+            finally:http.server_close()
     def test_mac_reads_secret_without_requesting_item_access(self):
         from unittest.mock import Mock
         import credential_store
