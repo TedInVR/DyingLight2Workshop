@@ -64,3 +64,5 @@
 - Added per-value numerical restoration records and append-only input/export backups.
 - Added opt-in GarlicSaves decrypt/encrypt with secure local key reuse and actual result ownership/content verification.
 - Added README, in-app User Guide, developer notes, synthetic tests, privacy-aware packaging and documented trophy limits.
+
+Open the installed Mac app from Applications. Packaged Mac lifecycle checks now launch through the normal macOS application launcher.

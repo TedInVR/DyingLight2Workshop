@@ -193,6 +193,10 @@ def main():
     if smoke:
         import faulthandler
         smoke_path=Path(sys.argv[sys.argv.index('--quit-smoke')+2])
+        os.environ['DL2_WORKSHOP_BACKUP_DIR']=str(smoke_path.parent/smoke_path.stem/'Backups')
+        import logging
+        log=logging.getLogger('pywebview');log.setLevel(logging.DEBUG)
+        log.addHandler(logging.FileHandler(smoke_path.with_suffix('.gui-log')))
         smoke_trace=smoke_path.with_suffix('.trace').open('w')
         faulthandler.dump_traceback_later(20,file=smoke_trace)
     import webview

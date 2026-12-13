@@ -107,3 +107,5 @@ Launching Workshop and local-file editing do not read Keychain. The first Garlic
 If an older version freezes while quitting, Force Quit it when no save operation is running, then use the bootstrap command above once. It installs the fixed app in Applications without using Downloads.
 
 Startup fixes restrict the native bridge to intended actions and avoid reverse DNS for the loopback server. The asynchronous quit worker drains pending bridge replies before disposing the browser view.
+
+Open the installed Mac app from Applications. Packaged Mac lifecycle checks now launch through the normal macOS application launcher.

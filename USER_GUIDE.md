@@ -134,3 +134,5 @@ The app no longer reads your saved GarlicSaves key at startup. Opening a decrypt
 If the installed older app is frozen, and no save operation is running, use Apple menu → Force Quit. Then run the one-time bootstrap command in the installation instructions. The replacement stays in Applications, preserves your backups and credentials, and does not leave downloads in your Downloads folder.
 
 Startup and keyboard responsiveness are improved in this release as well.
+
+Open the installed Mac app from Applications. Packaged Mac lifecycle checks now launch through the normal macOS application launcher.
