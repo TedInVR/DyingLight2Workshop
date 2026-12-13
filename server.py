@@ -2,22 +2,23 @@
 import argparse, base64, hashlib, json, os, re, secrets, struct, sys, threading, time, webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
-import backup_storage, credential_store
+import backup_storage, credential_store, usb_saves, ps4_backups
 from save_editor import Save
 import garlic_client as garlic
 
 ROOT=Path(__file__).resolve().parent
-VERSION='0.2.0'
+VERSION='0.3.0'
 MAX=128*1024*1024
 
 class App:
     def __init__(self):
         self.lock=threading.RLock(); self.files={}; self.baselines={}; self.selected=None
-        self.donor=None; self.output=None; self.report=None; self.undo=None
+        self.donor=None; self.output=None; self.report=None; self.undo=None;self.restore_record=None
         self.complete=False; self.source_paths=set(); self.result=None
         self.running=False; self.message='Ready.'; self.error=None; self.started=None
         self.store=credential_store.default_store(); self.key=None
-        self.terms=False
+        self.terms=False;self.usb=usb_saves.Registry();self.usb_source=None;self.source_fingerprint=None
+        self.verified_pair=None;self.workflow='start';self.operation=None;self.character_cards=[];self.saved_backup=None;self.session_id=secrets.token_hex(8)
     def require(self):
         if not self.terms:raise ValueError('Accept the first-use experimental-app agreement to continue.')
     def view(self):
@@ -28,7 +29,9 @@ class App:
                         running=self.running,message=self.message,error=self.error,
                         elapsed=int(time.monotonic()-self.started) if self.running else 0,
                         key_saved=bool(self.key),result=bool(self.result),terms=self.terms,
-                        restoration=self.undo)
+                        restoration=self.undo,session_id=self.session_id,workflow=self.workflow,operation=self.operation,characters=self.character_cards,
+                        usb_source=({'drive':self.usb_source['drive'],'profile':self.usb_source['profile']} if self.usb_source else None),
+                        can_write_usb=bool(self.verified_pair and self.usb_source),saved_backup=bool(self.saved_backup))
     def accept(self):
         self.terms=True
         folder=backup_storage.folder().parent;folder.mkdir(parents=True,exist_ok=True)
@@ -48,6 +51,14 @@ class App:
         for raw in candidates.values():Save(raw)
         self.files=dict(files);self.baselines=candidates;self.selected=sorted(candidates)[0]
         self.complete=complete;self.output=None;self.report=None;self.undo=None;self.result=None;self.error=None
+        self.usb_source=None;self.source_fingerprint=None;self.verified_pair=None;self.saved_backup=None;self.workflow='characters';self.session_id=secrets.token_hex(8)
+        self.character_cards=[];self.donor=None
+        for index,name in enumerate(sorted(candidates)):
+            save=Save(candidates[name]);summary=save.summary()
+            legend=next((b['m_Level'] for b in summary['buckets'] if b.get('m_Type',{}).get('name')=='LegendPoints'),None)
+            weapons=sum(1 for i in save.data['inventory'] if i['group']=='Main' and i['container']=='Main' and i['subtype']=='Other')
+            self.character_cards.append(dict(key=name,name='Character '+str(index+1),health=round(summary['health'].get('m_Health',0)),cash=summary['cash'],weapons=weapons,legend=legend if legend and legend>1 else None,broom=summary['broom']))
+            if save.data['brooms'] and self.donor is None:self.donor=save
     def upload(self,items,kind='save'):
         self.require()
         if self.running:raise ValueError('Wait for the current service operation to finish.')
@@ -88,12 +99,13 @@ class App:
     def select(self,name):
         if self.running:raise ValueError('Wait for GarlicSaves to finish.')
         if name not in self.baselines:raise ValueError('Select a character from this package.')
-        self.selected=name;self.output=None;self.report=None
+        self.selected=name;self.output=None;self.report=None;self.restore_record=None;self.workflow='editing'
     def preview(self,options):
         self.require()
         if self.running:raise ValueError('Wait for GarlicSaves to finish.')
         if not self.selected:raise ValueError('Open a decrypted save first.')
         self.output,self.report=Save(self.baselines[self.selected]).edit(options,self.donor)
+        self.restore_record=Save(self.baselines[self.selected]).restoration(self.output)
         return self.report
     def export(self,kind):
         self.require()
@@ -102,24 +114,29 @@ class App:
             if not self.result:raise ValueError('No verified encrypted result is available.')
             return 'Dying-Light-2-USB-Verified.zip',self.result
         if self.output is None:raise ValueError('Preview and validate your selected edits first.')
-        if kind=='restore':return 'DL2W-Restore-'+PurePosixPath(self.selected).stem+'.json',json.dumps(Save(self.baselines[self.selected]).restoration(self.output),indent=2).encode()
+        if kind=='restore':return 'DL2W-Restore-'+PurePosixPath(self.selected).stem+'.json',json.dumps(self.restore_record or Save(self.baselines[self.selected]).restoration(self.output),indent=2).encode()
         if kind=='package':
             if not self.complete:raise ValueError('This file lacks sce_sys metadata. Decrypt the original DATA pair through GarlicSaves or open a complete decrypted ZIP.')
             files=dict(self.files);files[self.selected]=self.output
             raw=garlic.make_zip(files);name='Dying-Light-2-Edited-Decrypted.zip'
         else:raw=self.output;name=PurePosixPath(self.selected).name
         snapshot=backup_storage.snapshot(raw,'exported',name)
-        restoration=Save(self.baselines[self.selected]).restoration(self.output)
+        restoration=self.restore_record or Save(self.baselines[self.selected]).restoration(self.output)
         garlic.write_new(Path(snapshot['path']).with_suffix('.restore.json'),json.dumps(restoration,indent=2).encode())
         return name,raw
-    def start(self,task):
+    def start(self,task,operation='connection'):
         self.require()
         if self.running:raise ValueError('A service operation is already running.')
-        self.running=True;self.error=None;self.result=None;self.started=time.monotonic()
+        self.running=True;self.error=None;self.started=time.monotonic();self.operation=operation
+        if operation in ('decrypt','encrypt'):
+            self.result=None;self.verified_pair=None;self.workflow='opening' if operation=='decrypt' else 'saving'
+        if operation=='write_usb':self.workflow='saving'
         def run():
             try:task()
             except Exception as exc:
-                with self.lock:self.error=str(exc);self.message='Operation stopped. Original inputs and backups are unchanged.'
+                with self.lock:
+                    self.error=str(exc);self.message='The operation stopped. Your backup is safe.'
+                    if operation in ('decrypt','encrypt','write_usb'):self.workflow='error'
             finally:
                 with self.lock:self.running=False
         threading.Thread(target=run,daemon=True).start()
@@ -133,8 +150,15 @@ class App:
         files={i['name']:base64.b64decode(i['data'],validate=True) for i in items}
         if set(files)!={'DATA','DATA.bin'}:raise ValueError('Select the matching DATA and DATA.bin files together.')
         garlic.validate_pair(files['DATA'],files['DATA.bin'])
+        return self._decrypt_files(files)
+    def decrypt_usb(self,key):
+        self.require()
+        entry,files=self.usb.pair(key)
+        return self._decrypt_files(files,entry)
+    def _decrypt_files(self,files,source=None):
         client=self.client()
         def task():
+            if source:ps4_backups.capture(source,'Before opening in Dying Light 2 Workshop',files)
             backup_storage.snapshot(garlic.make_zip(files),'opened','Original-encrypted-DATA.zip')
             self.notify('Uploading DATA and DATA.bin for decryption…')
             job=client.submit('decrypt',list(files.items()))
@@ -143,20 +167,48 @@ class App:
             garlic.write_new(folder/'Decrypted-Result.zip',raw)
             package=garlic.package_files(garlic.unpack(raw));_,title=garlic.package_identity(package)
             if title not in ('CUSA12584',):raise ValueError('The decrypted title is not a supported Dying Light 2 region.')
-            with self.lock:self.set_files(package,True)
+            if source:garlic.validate_identity(package,source['account_id'],source['title_id'])
+            with self.lock:
+                self.set_files(package,True)
+                if source:self.usb_source=source;self.source_fingerprint=usb_saves.fingerprints(files)
             self.notify('Decrypted package opened. Select the character to edit; all other package files will be preserved.')
-        self.start(task)
-    def encrypt(self):
+        self.start(task,'decrypt')
+    def encrypt(self,write_usb=False):
         self.require()
+        if write_usb and self.usb_source is None:raise ValueError('Open your save from the USB drive first.')
         _,raw=self.export('package');files=garlic.package_files(garlic.unpack(raw))
         account,title=garlic.package_identity(files);client=self.client()
         folder=backup_storage.folder().parent/'ServiceResults'/secrets.token_hex(12)
         def task():
             folder.mkdir(parents=True,exist_ok=False)
             pair,_=garlic.verified_encrypt(client,files,account,title,'DATA',folder,self.notify)
-            with self.lock:self.result=garlic.make_zip(pair)
-            self.notify('Encrypted result verified by a fresh decryption: account, both character files, other game data and keystone match. Save the USB ZIP.')
-        self.start(task)
+            with self.lock:self.result=garlic.make_zip(pair);self.verified_pair=pair
+            if write_usb:self._write_verified_usb()
+            else:
+                with self.lock:self.workflow='ready'
+                self.notify('Your changed save is ready.')
+        self.start(task,'encrypt')
+    def save_usb(self,options):
+        self.preview(options)
+        return self.encrypt(write_usb=True)
+    def _write_verified_usb(self):
+        if not self.verified_pair or not self.usb_source:raise ValueError('No checked save is ready for this USB drive.')
+        entry,current=self.usb.pair(self.usb_source['key'])
+        if usb_saves.fingerprints(current)!=self.source_fingerprint:raise ValueError('The save on your USB drive changed while you were editing. Open it again so newer progress is not overwritten.')
+        account,title=garlic.package_identity(self.files)
+        if (account,title)!=(entry['account_id'],entry['title_id']):raise ValueError('This USB save belongs to a different PlayStation profile. It was not replaced.')
+        relative='PS4/SAVEDATA/'+account+'/'+title+'/'
+        if set(self.verified_pair)!={relative+'DATA',relative+'DATA.bin'}:raise ValueError('The checked result does not match this USB save.')
+        pair={PurePosixPath(n).name:v for n,v in self.verified_pair.items()}
+        self.notify('Backing up the USB save and writing your changes…')
+        result=ps4_backups.install(entry['drive_root'],account,title,'DATA',pair,'Before saving Workshop changes to USB')
+        with self.lock:
+            self.saved_backup=result['backup'];self.source_fingerprint=usb_saves.fingerprints(pair)
+            self.files[self.selected]=self.output;self.baselines[self.selected]=self.output
+            self.workflow='done'
+        self.notify('Saved to your USB drive. Copy the updated save onto your PlayStation to try your changes.')
+    def retry_usb(self):
+        self.start(self._write_verified_usb,'write_usb')
 
 app=App()
 TOKEN=secrets.token_hex(32)
@@ -197,6 +249,8 @@ class Handler(BaseHTTPRequestHandler):
                 elif self.path=='/test':app.start(lambda:app.notify(app.client().test()['message']));result={}
                 elif self.path=='/decrypt':app.decrypt(body['files']);result={}
                 elif self.path=='/encrypt':app.encrypt();result={}
+                elif self.path=='/save-usb':app.save_usb(body['options']);result={}
+                elif self.path=='/retry-usb':app.retry_usb();result={}
                 else:raise ValueError('Unknown action.')
             self.reply(200,result)
         except (ValueError,KeyError,TypeError,OSError,struct.error) as exc:self.reply(400,{'error':str(exc)})

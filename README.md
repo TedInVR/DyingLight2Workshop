@@ -2,7 +2,17 @@
 
 A free, experimental **Mac and Windows desktop editor for PS4 Dying Light 2 saves**, including the PS4 game played on a PS5. It opens individual decrypted character files or a complete decrypted PS4 save package, and offers an optional GarlicSaves workflow for decryption and encryption.
 
-**Current preview: 0.2.0.** Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
+**Current preview: 0.3.0.** Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
+
+## Start with your USB save
+
+1. Plug in your USB drive and open Workshop.
+2. Choose your save and click **Open this save**. The saved GarlicSaves key is used in the background.
+3. Choose the character you want to edit.
+4. Select your changes and click **Save changes to USB**.
+5. Review the plain-language list and confirm. Workshop encrypts/checks the result, backs up the existing USB save and writes it back. Copy that updated save into your PlayStation’s PS4 saved-data storage.
+
+Connection setup lives in **Settings**, not in the editing workflow. The main screen does not ask users to navigate DATA files, choose encryption operations or handle ZIPs. A key-free **I already have a decrypted file** route remains on the opening screen for Save Wizard and other tools. Technical file controls are folded into Advanced options.
 
 ## In-app updates and Applications
 
@@ -37,10 +47,11 @@ Read the included [User Guide](USER_GUIDE.md), also available under **Help → U
 | Super jump candidate | Sets the height-jump buff stack to 255 | Experimental; continuous hold-R1 ascent unverified |
 | Proficiency / point experiment | Adds selected combat/parkour proficiency levels, capped at 25 | Not a verified independent skill-point editor; XP reconciliation and point availability need testing |
 | Carried inhibitors | Sets the inventory amount, independently of collected counters | Experimental; not a trophy-safe claim |
+| Guided USB save-back | Verified result replaces the same USB save after backup; disconnected drives can retry without re-uploading | Synthetic workflow/write/rollback tests; live USB-to-console test pending |
 | Per-value restoration | Saves and reloads numerical restoration records | File-level round trips checked; cannot reset trophy state |
 | GarlicSaves | Decrypts DATA pair; encrypts the complete package; checks ownership and content with a fresh decrypt | Mocked integration checks; live DL2 API round trip remains untested |
 
-Opening/exporting saves creates append-only checksum-verified backups. Every edited save/package export also stores its numerical restoration record automatically beside its backup. Renamed standalone decrypted `.sav` exports are accepted; complete package slot filenames remain strict. Source files are not changed by opening or previewing. A complete package keeps the other character, `sce_sys` metadata and unedited files. Version 0.1 prepares an encrypted USB ZIP; copying it to USB is manual, with an external backup first.
+Opening/exporting saves creates append-only checksum-verified backups. Every edited save/package export also stores its numerical restoration record automatically beside its backup. Renamed standalone decrypted `.sav` exports are accepted; complete package slot filenames remain strict. Source files are not changed by opening or previewing. A complete package keeps the other character, `sce_sys` metadata and unedited files. The guided USB route writes the verified result back automatically after a named backup. It refuses to overwrite a USB save that changed while the character was being edited. Advanced encrypted-ZIP export remains available for manual workflows.
 
 ## Externally decrypted files — no GarlicSaves key required
 
@@ -48,16 +59,9 @@ Use **Open decrypted file / ZIP** for compatible raw exports from Save Wizard or
 
 Complete `sce_sys` metadata is required only for the integrated encryption route. The app does not manufacture that metadata or assume that all third-party formats are compatible.
 
-## Quick start
+## Opening externally decrypted files
 
-1. Back up the **entire** USB `PS4/SAVEDATA/account/CUSA12584` folder. One DATA pair can contain both characters.
-2. Open a decrypted `save_main_N.sav`, or use **GarlicSaves → Choose DATA + DATA.bin**.
-3. Select the intended character. For a new broom, open your own decrypted donor of the same format.
-4. Choose only the edits you want. **High stamina** is independent of high health, jump and progression.
-5. Click **Preview & validate edits**, then export an edited `.sav` for Save Wizard, or encrypt a complete package through GarlicSaves.
-6. **Save the restoration record** alongside your edited file. Test in the game on a copy.
-
-Writing is intentionally restricted to the researched **`EVersion::Patch30_v141`** format. Earlier compatible saves may be inspected. GarlicSaves container processing is initially restricted to the researched title **CUSA12584**. Do not rename a different region to bypass that restriction.
+On the opening screen, expand **I already have a decrypted file from Save Wizard or another tool**, then choose your file. Select a character and edit it. The main button becomes **Export edited file**; re-import that output through your external tool. This route has no GarlicSaves account/key requirement and does not put a raw decrypted file onto USB as if it were a console-ready save.
 
 ## Trophy and restoration limits
 
@@ -82,7 +86,7 @@ python -m pip install -r requirements-desktop.txt
 python desktop.py
 ```
 
-For backend/UI development without a native shell: `python server.py`. Run `python -m unittest -v test_workshop.py test_updater.py`. UI checks use `npm install --ignore-scripts` followed by `npm test`. Build on the target OS using `python build.py`.
+For backend/UI development without a native shell: `python server.py`. Run `python -m unittest -v test_workshop.py test_updater.py test_guided.py`. UI checks use `npm install --ignore-scripts` followed by `npm test`. Build on the target OS using `python build.py`.
 
 See [DEVELOPMENT.md](DEVELOPMENT.md) for format constraints and validation, [CHANGELOG.md](CHANGELOG.md) for changes and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dependencies. Every shipped change must update the README, User Guide and changelog. Public tests use synthetic saves; personal research saves are never published.
 

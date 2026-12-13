@@ -32,7 +32,7 @@ For every release, update README.md, USER_GUIDE.md, User-Guide.html and CHANGELO
 
 ## Not implemented in 0.1
 
-Direct USB installation, removal of inserted skill/item records, arbitrary story reset, native PS5 saves, a verified independent skill-point editor, trophy repair, exact continuous hold-R1 jump confirmation and a live DL2 GarlicSaves round trip. Keep these limits visible rather than silently treating an experiment as a finished implementation.
+Removal of inserted skill/item records, arbitrary story reset, native PS5 saves, a verified independent skill-point editor, trophy repair, exact continuous hold-R1 jump confirmation and a live DL2 GarlicSaves round trip. Keep these limits visible rather than silently treating an experiment as a finished implementation.
 
 ## Bundled HTTPS regression
 
@@ -45,3 +45,11 @@ Direct USB installation, removal of inserted skill/item records, arbitrary story
 The desktop controller checks in the background at startup and every 900 seconds. Main-app lifecycle and update-download file locks serialize launch/install and network work. The old frozen app is copied into private update storage as a detached helper, avoiding loaded Windows executable/DLL locks. That helper waits for the parent process to exit, takes the lifecycle lock, rechecks the archive and application, and swaps the app plus Development folder with rollback. Explicit Quit & Install reopens; normal automatic-update quitting stays closed. Source launches cannot replace an installed app. Updates do not read GarlicSaves credentials or user save files.
 
 `test_updater.py` uses synthetic payloads. `test_update_install.py` extracts and installs the real platform build into an isolated temporary Applications directory, validates it and runs the new executable. It does not replace the CI runner's actual Applications folder. Documentation checks and both guide formats must accompany every shipped source change.
+
+## Guided USB workflow (0.3.0)
+
+`usb_saves.Registry` scans bounded PS4/SAVEDATA/account/CUSA12584 locations and exposes opaque entry IDs to the browser. Native folder selection can add a drive root; arbitrary browser paths are never accepted as USB destinations. Discovery is read-only. Opening captures a full encrypted-pair named backup, decrypts with the saved key, validates the actual account/title and records source-pair fingerprints. The UI then requests explicit character selection and shows plain-language edit controls. Broom source selection can use another character in the same complete package; unselected files remain unchanged.
+
+Save changes to USB is one explicit confirmation of encryption, verification and USB replacement. The service still performs its independent decrypt/account/content check. A fresh USB read must match the opening fingerprints before `ps4_backups.install` captures the destination backup and writes both files with verification/rollback. Removal of the drive leaves the verified result retryable without another service request. Changed source progress is never silently replaced. Native/API methods serialize operations through the existing app lock.
+
+The primary UI does not show worker-key setup, hashes, internal filenames, job IDs or separate encrypt/decrypt choices. Settings and Advanced details retain diagnostics and the external file route. Queue status remains visible in human language with elapsed time. `test_guided.py` and `test_ui.cjs` cover this flow with synthetic files and mocked service responses. File/ownership/write verification is distinct from a live console test.

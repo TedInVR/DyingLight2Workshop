@@ -1,5 +1,15 @@
 # Changes
 
+## 0.3.0
+
+- Replace the technical service page with a guided USB → character → edit → save-back workflow.
+- Discover Dying Light 2 saves on connected drives; reuse local profile display names where available.
+- Keep saved-key setup in Settings and technical/manual file controls inside Advanced sections.
+- Show character cards with useful inventory/stat clues and automatically use a broom source from another character in the same save.
+- Save verified edits back to the original USB location after a fresh named backup; block changed-source conflicts and preserve retryable results after disconnection.
+- Retain key-free external-file editing/export, restoration and the in-app updater.
+- Add guided UI, USB discovery, same-save preservation, disconnect/retry and write-rollback regression tests.
+
 ## 0.2.0
 
 - Implement Help → Check for Updates inside the app, with startup/15-minute checks and automatic private downloads.

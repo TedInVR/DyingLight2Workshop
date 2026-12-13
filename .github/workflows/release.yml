@@ -39,7 +39,7 @@ jobs:
           git diff --exit-code -- User-Guide.html
       - name: Test core, service and UI
         run: |
-          python -m unittest -v test_workshop.py test_updater.py
+          python -m unittest -v test_workshop.py test_updater.py test_guided.py
           npm ci --ignore-scripts
           npm test
       - name: Build platform app

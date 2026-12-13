@@ -40,6 +40,26 @@ class DesktopAPI:
             return {'error':'No verified update is ready yet.'}
         self.reopen_update=True;self.close_app()
         return {'message':'Preparing to quit and install the update.'}
+    def scan_usb_saves(self):
+        try:
+            server.app.require()
+            with server.app.lock:return server.app.usb.public()
+        except Exception as exc:return {'error':str(exc)}
+    def choose_usb_drive(self):
+        try:
+            server.app.require()
+            chosen=self.window.create_file_dialog(self.webview.FileDialog.FOLDER,allow_multiple=False)
+            if not chosen:return {'canceled':True}
+            path=chosen[0] if isinstance(chosen,(list,tuple)) else chosen
+            with server.app.lock:
+                server.app.usb.add_root(path)
+                return server.app.usb.public()
+        except Exception as exc:return {'error':str(exc)}
+    def open_usb_save(self,key):
+        try:
+            with server.app.lock:server.app.decrypt_usb(key)
+            return {'started':True}
+        except Exception as exc:return {'error':str(exc)}
     def save_file(self,name,data):
         try:
             if name!=Path(name).name or '/' in name or '\\' in name:raise ValueError('Invalid export filename.')
@@ -151,7 +171,7 @@ def main():
     api.window=window;window.events.closing+=api.closing;window.events.loaded+=api.initialize_updates
     def page(name):window.evaluate_js('page('+json.dumps(name)+')')
     def fit():window.evaluate_js("document.body.style.zoom='100%'")
-    menu=[Menu('File',[MenuAction('Open Save',lambda:page('saves')),MenuAction('Backups',api.open_backups),MenuSeparator(),MenuAction('Close',api.close_app)]),Menu('View',[MenuAction('Fit to Window',fit)]),Menu('Help',[MenuAction('User Guide',lambda:page('guide')),MenuAction('Check for Updates',lambda:(page('updates'),api.check_updates())),MenuAction('About Dying Light 2 Workshop',lambda:window.create_confirmation_dialog('Dying Light 2 Workshop '+server.VERSION,'Free experimental save editor. See the User Guide for tested features, restoration, credits and limitations.'))])]
+    menu=[Menu('File',[MenuAction('Open Save',lambda:page('start')),MenuAction('Backups',api.open_backups),MenuSeparator(),MenuAction('Close',api.close_app)]),Menu('View',[MenuAction('Fit to Window',fit)]),Menu('Help',[MenuAction('User Guide',lambda:page('guide')),MenuAction('Check for Updates',lambda:(page('updates'),api.check_updates())),MenuAction('About Dying Light 2 Workshop',lambda:window.create_confirmation_dialog('Dying Light 2 Workshop '+server.VERSION,'Free experimental save editor. See the User Guide for tested features, restoration, credits and limitations.'))])]
     try:webview.start(menu=menu,debug=False)
     finally:api.update_stop.set();http.shutdown();app_lock.release()
 
