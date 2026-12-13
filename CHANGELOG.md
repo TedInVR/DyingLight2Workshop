@@ -62,3 +62,5 @@
 - Added per-value numerical restoration records and append-only input/export backups.
 - Added opt-in GarlicSaves decrypt/encrypt with secure local key reuse and actual result ownership/content verification.
 - Added README, in-app User Guide, developer notes, synthetic tests, privacy-aware packaging and documented trophy limits.
+
+Quit preparation also waits briefly for pending window replies before disposing the browser view, so a keyboard or update-button request cannot leave its reply thread waiting on a closed window. This happens outside the native close callback.

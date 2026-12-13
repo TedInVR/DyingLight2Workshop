@@ -99,10 +99,10 @@ class UpdateTests(unittest.TestCase):
         limit=time.monotonic()+3
         while api.close_pending and time.monotonic()<limit:time.sleep(.005)
         self.assertFalse(api.close_pending,'close worker did not finish')
-    def test_close_guards_and_update_handoff_run_without_javascript(self):
+    def test_close_guards_and_update_handoff_run_in_worker(self):
         from unittest.mock import Mock
-        api=DesktopAPI(Mock());api.window=Mock();api.update=Mock();api.update.view.return_value={'ready':True}
-        api.window.evaluate_js.side_effect=AssertionError('close must not wait for JS')
+        api=DesktopAPI(Mock());api.window=Mock();api.window.evaluate_js.return_value=0;api.update=Mock();api.update.view.return_value={'ready':True}
+        api.window.evaluate_js.return_value=0
         with patch.object(server.app,'running',True):self.close_and_wait(api,native=True)
         api.update.launch_installer.assert_not_called();api.window.destroy.assert_not_called()
         api.dirty=True;api.window.create_confirmation_dialog.return_value=False
@@ -115,7 +115,7 @@ class UpdateTests(unittest.TestCase):
     def test_native_callback_returns_before_blocking_update_copy(self):
         from unittest.mock import Mock
         import threading
-        api=DesktopAPI(Mock());api.window=Mock();api.update=Mock();api.update.view.return_value={'ready':True}
+        api=DesktopAPI(Mock());api.window=Mock();api.window.evaluate_js.return_value=0;api.update=Mock();api.update.view.return_value={'ready':True}
         entered=threading.Event();release=threading.Event()
         api.update.launch_installer.side_effect=lambda **kwargs:(entered.set(),release.wait(3))
         with patch.object(server.app,'running',False):
@@ -125,12 +125,12 @@ class UpdateTests(unittest.TestCase):
         api.update.launch_installer.assert_called_once();api.window.destroy.assert_called_once()
     def test_explicit_update_quit_reopens_and_failure_keeps_window(self):
         from unittest.mock import Mock
-        api=DesktopAPI(Mock());api.window=Mock();api.update=Mock();api.update.view.return_value={'ready':True}
+        api=DesktopAPI(Mock());api.window=Mock();api.window.evaluate_js.return_value=0;api.update=Mock();api.update.view.return_value={'ready':True}
         api.reopen_update=True
         with patch.object(server.app,'running',False):self.close_and_wait(api)
         api.update.launch_installer.assert_called_once_with(reopen=True)
         api.window.destroy.assert_called_once()
-        api=DesktopAPI(Mock());api.window=Mock();api.update=Mock();api.update.view.return_value={'ready':True}
+        api=DesktopAPI(Mock());api.window=Mock();api.window.evaluate_js.return_value=0;api.update=Mock();api.update.view.return_value={'ready':True}
         api.update.launch_installer.side_effect=OSError('copy failed')
         with patch.object(server.app,'running',False):self.close_and_wait(api)
         api.window.destroy.assert_not_called();self.assertFalse(api.close_preapproved)

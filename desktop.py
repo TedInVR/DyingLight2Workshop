@@ -1,5 +1,5 @@
 """Native Mac/Windows shell. Bundled builds include their own Python runtime."""
-import base64, json, os, sys, threading, uuid, webbrowser
+import base64, json, os, sys, threading, time, uuid, webbrowser
 from pathlib import Path
 import server, backup_storage, updater
 
@@ -93,6 +93,13 @@ class DesktopAPI:
         threading.Thread(target=self._finish_close,daemon=True).start()
     def _finish_close(self):
         try:
+            # Let in-flight bridge replies finish before disposing WebKit/WebView2.
+            # This runs off the GUI thread, after the native callback has returned.
+            if self.window.events.loaded.is_set():
+                deadline=time.monotonic()+3
+                while self.window.evaluate_js("Object.values(window.pywebview?._returnValuesCallbacks||{}).reduce((n,v)=>n+Object.keys(v).length,0)"):
+                    if time.monotonic()>deadline:raise RuntimeError('A window action is still finishing.')
+                    time.sleep(.02)
             if server.app.running:
                 self.window.create_confirmation_dialog('Save processing',
                     'Keep Workshop open until the current operation finishes, then quit again.')
@@ -174,6 +181,12 @@ def main():
     if sys.platform=='win32':
         import windows_runtime
         windows_runtime.unblock_bundled_assemblies();windows_runtime.runtime_probe()
+    smoke='--quit-smoke' in sys.argv
+    if smoke:
+        import faulthandler
+        smoke_path=Path(sys.argv[sys.argv.index('--quit-smoke')+2])
+        smoke_trace=smoke_path.with_suffix('.trace').open('w')
+        faulthandler.dump_traceback_later(20,file=smoke_trace)
     import webview
     from webview.menu import Menu,MenuAction,MenuSeparator
     app_lock=updater.FileLock(updater.root()/'application.lock')
@@ -189,7 +202,7 @@ def main():
             # Drive the real native event loop, not mocked Window methods.
             mode=sys.argv[sys.argv.index('--quit-smoke')+1]
             if mode=='keyboard':
-                window.evaluate_js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'q',metaKey:true,bubbles:true}))")
+                window.run_js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'q',metaKey:true,bubbles:true}))")
             elif sys.platform=='darwin':
                 from webview.platforms.cocoa import BrowserView
                 from PyObjCTools import AppHelper
@@ -204,6 +217,7 @@ def main():
     finally:api.update_stop.set();http.shutdown();http.server_close();app_lock.release()
     if smoke:
         if not api.close_preapproved:raise RuntimeError('Native close bypassed the guard.')
+        faulthandler.cancel_dump_traceback_later();smoke_trace.close()
         Path(sys.argv[sys.argv.index('--quit-smoke')+2]).write_text(json.dumps({'status':'ok','version':server.VERSION}))
 
 if __name__=='__main__':

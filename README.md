@@ -105,3 +105,5 @@ Command-Q, the red close button and Quit & Install Update share an asynchronous 
 Launching Workshop and local-file editing do not read Keychain. The first GarlicSaves action loads the saved key once for that session; reads no longer request a second item reference, and saving does not first read the old secret. Choose **Always Allow** in a genuine macOS prompt for Workshop to remember permission for that build. **Allow** permits only that request. These experimental Mac builds are ad-hoc signed, so a changed build can require authorization again; this release does not bypass Keychain protection or promise permission will survive every update.
 
 If an older version freezes while quitting, Force Quit it when no save operation is running, then use the bootstrap command above once. It installs the fixed app in Applications without using Downloads.
+
+Quit preparation also waits briefly for pending window replies before disposing the browser view, so a keyboard or update-button request cannot leave its reply thread waiting on a closed window. This happens outside the native close callback.
