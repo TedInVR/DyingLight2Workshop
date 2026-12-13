@@ -109,3 +109,5 @@ If an older version freezes while quitting, Force Quit it when no save operation
 Startup fixes restrict the native bridge to intended actions and avoid reverse DNS for the loopback server. The asynchronous quit worker drains pending bridge replies before disposing the browser view.
 
 Open the installed Mac app from Applications. Packaged Mac lifecycle checks launch through the normal macOS application launcher and record test-only quit diagnostics on failure.
+
+The desktop-only page policy permits the dynamic code required by pywebview’s native bridge. The browser-only policy does not. External scripts, connections and embedded objects remain blocked; the loopback server still requires host, origin and session-token checks.

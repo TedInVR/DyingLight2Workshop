@@ -212,6 +212,7 @@ def main():
     from webview.menu import Menu,MenuAction,MenuSeparator
     app_lock=updater.FileLock(updater.root()/'application.lock')
     if not app_lock.acquire():raise RuntimeError('Workshop is already running, or an update is installing. Try again shortly.')
+    server.DESKTOP=True
     http,url=server.launch();threading.Thread(target=http.serve_forever,daemon=True).start()
     api=DesktopAPI(webview)
     window=webview.create_window('Dying Light 2 Workshop',url,js_api=NativeBridge(api),width=1200,height=900,min_size=(850,650),background_color='#101713')

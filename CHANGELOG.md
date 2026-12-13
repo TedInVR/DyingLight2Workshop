@@ -2,6 +2,8 @@
 
 ## 0.3.2
 
+- Fix the desktop content policy blocking pywebview native bridge replies on Mac; permit required dynamic bridge code only in the desktop shell, preserving host/origin/token checks and external-content restrictions.
+
 - Restrict the native bridge to intended actions, drain pending replies before closing, and avoid reverse DNS lookup when starting the local server.
 
 - Fix native quitting deadlock: no JavaScript, modal dialogs or update copying inside the synchronous close callback; repeated quit requests share one worker.

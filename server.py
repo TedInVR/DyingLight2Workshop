@@ -10,6 +10,7 @@ import garlic_client as garlic
 ROOT=Path(__file__).resolve().parent
 VERSION='0.3.2'
 MAX=128*1024*1024
+DESKTOP=False
 
 class App:
     def __init__(self):
@@ -225,7 +226,9 @@ class Handler(BaseHTTPRequestHandler):
         raw=json.dumps(data,allow_nan=False).encode() if ctype=='application/json' else data
         self.send_response(status);self.send_header('Content-Type',ctype);self.send_header('Content-Length',str(len(raw)))
         self.send_header('Cache-Control','no-store');self.send_header('X-Content-Type-Options','nosniff')
-        self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
+        # pywebview uses dynamic functions/eval for its trusted native bridge.
+        native_eval=" 'unsafe-eval'" if DESKTOP else ""
+        self.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self' 'unsafe-inline'"+native_eval+"; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'")
         self.end_headers();self.wfile.write(raw)
     def valid_host(self):return self.headers.get('Host')=='127.0.0.1:'+str(self.server.server_port)
     def do_GET(self):

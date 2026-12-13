@@ -136,3 +136,5 @@ If the installed older app is frozen, and no save operation is running, use Appl
 Startup and keyboard responsiveness are improved in this release as well.
 
 Open the installed Mac app from Applications. Packaged Mac lifecycle checks launch through the normal macOS application launcher and record test-only quit diagnostics on failure.
+
+This release also fixes Mac button replies being blocked by the embedded window, affecting update controls and other native actions.

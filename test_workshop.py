@@ -157,9 +157,17 @@ class PackageTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'Unsafe'):garlic.unpack(raw)
         with self.assertRaises(ValueError):garlic.package_files({'save_main_1.sav':fixture()})
     def test_local_http_token_and_origin(self):
-        http=server.ThreadingHTTPServer(('127.0.0.1',0),server.Handler)
+        http=server.LoopbackServer(('127.0.0.1',0),server.Handler)
         thread=threading.Thread(target=http.serve_forever,daemon=True);thread.start();self.addCleanup(http.server_close);self.addCleanup(http.shutdown)
         url='http://127.0.0.1:'+str(http.server_port)
+        with request.urlopen(url) as response:
+            self.assertNotIn("'unsafe-eval'",response.headers['Content-Security-Policy'])
+        with patch.object(server,'DESKTOP',True):
+            with request.urlopen(url) as response:
+                policy=response.headers['Content-Security-Policy']
+                self.assertIn("'unsafe-eval'",policy)
+                self.assertIn("connect-src 'self'",policy)
+                self.assertIn("object-src 'none'",policy)
         with self.assertRaises(error.HTTPError):request.urlopen(url+'/state')
         req=request.Request(url+'/state',headers={'X-Workshop-Token':server.TOKEN})
         self.assertIn('version',json.load(request.urlopen(req)))
