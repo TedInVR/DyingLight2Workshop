@@ -23,20 +23,20 @@ class MacStore:
         self.sec.SecKeychainItemModifyAttributesAndData.argtypes=[C.c_void_p,C.c_void_p,C.c_uint32,C.c_void_p];self.sec.SecKeychainItemModifyAttributesAndData.restype=C.c_int32
         self.sec.SecKeychainItemDelete.argtypes=[C.c_void_p];self.sec.SecKeychainItemDelete.restype=C.c_int32
         self.sec.SecKeychainItemFreeContent.argtypes=[C.c_void_p,C.c_void_p];self.sec.SecKeychainItemFreeContent.restype=C.c_int32
-    def find(self):
+    def find(self,read=True,item_ref=True):
         length=C.c_uint32();data=C.c_void_p();item=C.c_void_p()
-        status=self.sec.SecKeychainFindGenericPassword(self.keychain,len(self.service),self.service,len(ACCOUNT),ACCOUNT,C.byref(length),C.byref(data),C.byref(item))
+        status=self.sec.SecKeychainFindGenericPassword(self.keychain,len(self.service),self.service,len(ACCOUNT),ACCOUNT,C.byref(length) if read else None,C.byref(data) if read else None,C.byref(item) if item_ref else None)
         if status==-25300:return None,None
         if status:raise failure()
-        try:return C.string_at(data,length.value).decode('utf-8'),item
+        try:return (C.string_at(data,length.value).decode('utf-8') if read else None),item
         finally:
             if data.value:self.sec.SecKeychainItemFreeContent(None,data)
     def load(self):
-        value,item=self.find()
+        value,item=self.find(item_ref=False)
         if item:self.cf.CFRelease(item)
         return value
     def save(self,value):
-        old,item=self.find();raw=value.encode('utf-8')
+        old,item=self.find(read=False);raw=value.encode('utf-8')
         try:
             if item:status=self.sec.SecKeychainItemModifyAttributesAndData(item,None,len(raw),raw)
             else:status=self.sec.SecKeychainAddGenericPassword(self.keychain,len(self.service),self.service,len(ACCOUNT),ACCOUNT,len(raw),raw,None)
@@ -44,7 +44,7 @@ class MacStore:
         finally:
             if item:self.cf.CFRelease(item)
     def delete(self):
-        old,item=self.find()
+        old,item=self.find(read=False)
         if item:
             try:
                 if self.sec.SecKeychainItemDelete(item):raise failure()

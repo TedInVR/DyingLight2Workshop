@@ -2,7 +2,7 @@
 
 A free, experimental **Mac and Windows desktop editor for PS4 Dying Light 2 saves**, including the PS4 game played on a PS5. It opens individual decrypted character files or a complete decrypted PS4 save package, and offers an optional GarlicSaves workflow for decryption and encryption.
 
-**Current preview: 0.3.1.** Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
+**Current preview: 0.3.2.** Fixes the Mac quit freeze and defers Keychain access until GarlicSaves is used. Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
 
 ## Start with your USB save
 
@@ -97,3 +97,11 @@ Version 0.1.3 bundles the public CA certificate roots used for HTTPS verificatio
 Release smoke checks exercise the bundled executable against the HTTPS API endpoint without credentials or saves. This proves HTTPS connectivity from the build runner, not your Mac’s network, API-job permission or a successful save round trip.
 
 GarlicSaves may temporarily close its free queue. Workshop distinguishes an explicit free-queue-closed service response from a rejected key or a general server error. An HTTP 500 response alone does not prove queue closure, key validity or job creation. The key-free Save Wizard/external-file route remains available; Workshop cannot bypass the service’s queue policy.
+
+### Quitting and Mac Keychain permissions
+
+Command-Q, the red close button and Quit & Install Update share an asynchronous close flow. Save jobs still block quitting and unsaved selections still require confirmation. The native close callback no longer waits for JavaScript, dialogs or update copying. Packaged GUI tests exercise actual close/quit events before releases.
+
+Launching Workshop and local-file editing do not read Keychain. The first GarlicSaves action loads the saved key once for that session; reads no longer request a second item reference, and saving does not first read the old secret. Choose **Always Allow** in a genuine macOS prompt for Workshop to remember permission for that build. **Allow** permits only that request. These experimental Mac builds are ad-hoc signed, so a changed build can require authorization again; this release does not bypass Keychain protection or promise permission will survive every update.
+
+If an older version freezes while quitting, Force Quit it when no save operation is running, then use the bootstrap command above once. It installs the fixed app in Applications without using Downloads.

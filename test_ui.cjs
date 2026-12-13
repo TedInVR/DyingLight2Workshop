@@ -6,7 +6,7 @@ const usb={saves:[{key:'a'.repeat(32),drive:'MemoryStick',profile:'Test profile'
 const dom=new JSDOM(html,{url:'http://127.0.0.1:1234/',runScripts:'dangerously',beforeParse(w){
  w.setInterval=()=>0;w.scrollTo=()=>{};
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true};w.HTMLDialogElement.prototype.close=function(){this.open=false};
- w.pywebview={api:{scan_usb_saves:async()=>{nativeCalls.push('scan');return usb},open_usb_save:async key=>{nativeCalls.push('open:'+key);fake.workflow='opening';fake.operation='decrypt';fake.running=true;return {started:true}},save_file:async()=>({saved:true,message:'Saved'})}};
+ w.pywebview={api:{set_dirty:async value=>{nativeCalls.push('dirty:'+value)},close_app:async value=>{nativeCalls.push('close:'+value)},scan_usb_saves:async()=>{nativeCalls.push('scan');return usb},open_usb_save:async key=>{nativeCalls.push('open:'+key);fake.workflow='opening';fake.operation='decrypt';fake.running=true;return {started:true}},save_file:async()=>({saved:true,message:'Saved'})}};
  w.fetch=async(path,opts)=>{requests.push([path,opts]);const body=opts?.body?JSON.parse(opts.body):null;
  if(path==='/state')return {ok:true,json:async()=>structuredClone(fake)};
  if(path==='/select'){fake.selected=body.name;fake.workflow='editing'}
@@ -33,4 +33,5 @@ Object.assign(fake,{workflow:'editing',usb_source:null,complete:false});await w.
 fake.restoration={format:'DL2W-restore-1',entries:[{name:'height_jump_skill',type:'Buffs::BuffInstance',field:'m_StackCount',value:1}]};await w.refresh();const box=d.querySelector('[data-restore]');box.checked=true;await w.refresh();assert(d.querySelector('[data-restore]').checked,'polling must preserve restore selections');
 fake.workflow='error';fake.operation='decrypt';fake.error='service problem [FREE_QUEUE_CLOSED]';await w.refresh();assert(d.getElementById('problemText').textContent.includes('free queue'));w.externalRoute();assert(d.getElementById('externalRoute').open);
 w.renderUpdateState({automatic:true,status:'ready',version:'0.4.0',ready:true,message:'Verified update ready',notes:'notes',busy:false});assert(!d.getElementById('updateBanner').hidden);
+w.setDirty(true);d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'q',metaKey:true,bubbles:true}));assert(nativeCalls.includes('dirty:true'));assert(nativeCalls.includes('close:true'));
 console.log('Guided USB, character selection, review, local export and update UI checks passed');dom.window.close();})().catch(e=>{console.error(e);process.exitCode=1;dom.window.close()});

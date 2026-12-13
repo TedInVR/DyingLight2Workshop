@@ -1,6 +1,6 @@
 # Dying Light 2 Workshop — User Guide
 
-Version 0.3.1 · Mac and Windows · Experimental
+Version 0.3.2 · Mac and Windows · Experimental
 
 ## Your save is on a USB drive: start here
 
@@ -124,3 +124,11 @@ The editor’s **Advanced file options** retains manual preview, raw file export
 Writing is currently restricted to the researched Patch30_v141 format and the integrated USB route to CUSA12584. Other compatible saves may be inspectable. Do not rename a different region to bypass the restriction. This app edits **PS4** saves, including the PS4 game played on a PS5; it is not a native PS5 save editor.
 
 Verification checks structure, the selected account, unedited package files and USB writes. New stat/jump/progression options and this app’s live service-to-console round trip still require in-game validation. Keep those limits separate from automated test success.
+
+## If Workshop will not quit, or Mac asks for passwords
+
+Version 0.3.2 fixes a native close-handler deadlock affecting Command-Q, the close button and quitting to install an update. Confirmation and update preparation now run separately from the native close event. If a save operation is running, wait for it to finish before quitting. Unsaved edits still require a discard confirmation.
+
+The app no longer reads your saved GarlicSaves key at startup. Opening a decrypted file does not need Keychain access. When you first open a USB save or test GarlicSaves, macOS may ask for your **login Keychain password**. This is your Mac's credential prompt, not a request to send your computer password to GarlicSaves. Choose **Always Allow** to remember permission for that app build; **Allow** can prompt again. No password or key is stored in ordinary settings. A new experimental app build can prompt again because these Mac releases are ad-hoc signed.
+
+If the installed older app is frozen, and no save operation is running, use Apple menu → Force Quit. Then run the one-time bootstrap command in the installation instructions. The replacement stays in Applications, preserves your backups and credentials, and does not leave downloads in your Downloads folder.

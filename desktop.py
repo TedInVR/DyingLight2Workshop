@@ -8,6 +8,7 @@ class DesktopAPI:
     def __init__(self,webview):
         self.webview=webview;self.window=None;self.update=None
         self.reopen_update=False;self.update_handoff=False;self.close_preapproved=False;self.update_stop=threading.Event()
+        self.close_lock=threading.Lock();self.close_pending=False;self.dirty=False
     def update_state(self,state):
         try:self.window.evaluate_js('renderUpdateState('+json.dumps(state)+')')
         except Exception:pass
@@ -81,10 +82,37 @@ class DesktopAPI:
         except Exception as exc:
             self.window.evaluate_js("document.getElementById('status').textContent="+json.dumps(str(exc)))
             return {'error':str(exc)}
-    def close_app(self):
-        # Cocoa Window.close() bypasses windowShouldClose_; run guards explicitly.
-        if self.closing():
-            self.close_preapproved=True;self.window.destroy()
+    def set_dirty(self,value):
+        self.dirty=bool(value)
+    def close_app(self,dirty=None):
+        if dirty is not None:self.dirty=bool(dirty)
+        # Native closing callbacks must never wait for JS, dialogs or disk I/O.
+        with self.close_lock:
+            if self.close_pending or self.close_preapproved:return
+            self.close_pending=True
+        threading.Thread(target=self._finish_close,daemon=True).start()
+    def _finish_close(self):
+        try:
+            if server.app.running:
+                self.window.create_confirmation_dialog('Save processing',
+                    'Keep Workshop open until the current operation finishes, then quit again.')
+                return
+            if self.dirty:
+                if not self.window.create_confirmation_dialog('Quit Workshop?',
+                        'Quit and discard changes that have not been saved?'):
+                    return
+            if self.update and self.update.view().get('ready') and (self.reopen_update or updater.automatic()) and not self.update_handoff:
+                self.update.launch_installer(reopen=self.reopen_update)
+                self.update_handoff=True
+            self.close_preapproved=True
+            self.update_stop.set()
+            self.window.destroy()
+        except Exception:
+            # Never silently discard edits if the window could not answer.
+            if self.update:self.update.notify('Could not finish quitting. Please try again.',status='error')
+        finally:
+            self.reopen_update=False
+            with self.close_lock:self.close_pending=False
     def open_site(self,url):
         allowed={'https://garlicsaves.com/','https://garlicsaves.com/contribute',RELEASES}
         if url in allowed:webbrowser.open(url)
@@ -96,23 +124,8 @@ class DesktopAPI:
             subprocess.Popen(['open',str(folder)])
     def closing(self):
         if self.close_preapproved:return True
-        if server.app.running:
-            self.window.create_confirmation_dialog('GarlicSaves is processing','Keep Workshop open until the operation finishes. Closing now could leave a remote job unfinished.')
-            return False
-        try:
-            if self.window.evaluate_js('window.workshopDirty === true'):
-                if not self.window.create_confirmation_dialog('Quit Workshop?','Unexported selections are kept only in memory. Quit and discard them?'):
-                    self.reopen_update=False;return False
-        except Exception:pass
-        if self.update and self.update.view().get('ready') and (self.reopen_update or updater.automatic()) and not self.update_handoff:
-            try:
-                self.update.launch_installer(reopen=self.reopen_update)
-                self.update_handoff=True
-            except Exception as exc:
-                self.reopen_update=False
-                self.update.notify(str(exc),status='error')
-                return False
-        return True
+        self.close_app()
+        return False
 
 def self_test(path=None):
     for name in ('index.html','User-Guide.html','README.md','USER_GUIDE.md','THIRD_PARTY_NOTICES.md'):
@@ -168,17 +181,35 @@ def main():
     http,url=server.launch();threading.Thread(target=http.serve_forever,daemon=True).start()
     api=DesktopAPI(webview)
     window=webview.create_window('Dying Light 2 Workshop',url,js_api=api,width=1200,height=900,min_size=(850,650),background_color='#101713')
-    api.window=window;window.events.closing+=api.closing;window.events.loaded+=api.initialize_updates
+    api.window=window;window.events.closing+=api.closing
+    smoke='--quit-smoke' in sys.argv
+    if not smoke:window.events.loaded+=api.initialize_updates
+    else:
+        def exercise_close():
+            # Drive the real native event loop, not mocked Window methods.
+            mode=sys.argv[sys.argv.index('--quit-smoke')+1]
+            if mode=='keyboard':
+                window.evaluate_js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'q',metaKey:true,bubbles:true}))")
+            elif sys.platform=='darwin':
+                from webview.platforms.cocoa import BrowserView
+                from PyObjCTools import AppHelper
+                if mode=='native':AppHelper.callAfter(BrowserView.instances[window.uid].window.performClose_,None)
+                else:AppHelper.callAfter(BrowserView.app.terminate_,None)
+            else:window.destroy()
+        window.events.loaded+=exercise_close
     def page(name):window.evaluate_js('page('+json.dumps(name)+')')
     def fit():window.evaluate_js("document.body.style.zoom='100%'")
     menu=[Menu('File',[MenuAction('Open Save',lambda:page('start')),MenuAction('Backups',api.open_backups),MenuSeparator(),MenuAction('Close',api.close_app)]),Menu('View',[MenuAction('Fit to Window',fit)]),Menu('Help',[MenuAction('User Guide',lambda:page('guide')),MenuAction('Check for Updates',lambda:(page('updates'),api.check_updates())),MenuAction('About Dying Light 2 Workshop',lambda:window.create_confirmation_dialog('Dying Light 2 Workshop '+server.VERSION,'Free experimental save editor. See the User Guide for tested features, restoration, credits and limitations.'))])]
     try:webview.start(menu=menu,debug=False)
-    finally:api.update_stop.set();http.shutdown();app_lock.release()
+    finally:api.update_stop.set();http.shutdown();http.server_close();app_lock.release()
+    if smoke:
+        if not api.close_preapproved:raise RuntimeError('Native close bypassed the guard.')
+        Path(sys.argv[sys.argv.index('--quit-smoke')+2]).write_text(json.dumps({'status':'ok','version':server.VERSION}))
 
 if __name__=='__main__':
     try:main()
     except Exception as exc:
-        if any(flag in sys.argv for flag in ('--self-test','--network-smoke','--update-smoke')):
+        if any(flag in sys.argv for flag in ('--self-test','--network-smoke','--update-smoke','--quit-smoke')):
             if sys.stderr:print(type(exc).__name__+': '+str(exc),file=sys.stderr)
             raise SystemExit(1)
         if sys.platform=='win32':

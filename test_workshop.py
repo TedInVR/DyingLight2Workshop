@@ -7,6 +7,28 @@ from save_editor import Save, FormatError, encode, record
 import garlic_client as garlic
 import server
 
+class CredentialLifecycleTests(unittest.TestCase):
+    def test_launch_does_not_read_keychain_and_first_online_use_caches_key(self):
+        from unittest.mock import Mock
+        app=server.App();app.store=Mock();app.store.load.return_value='synthetic-worker-key'
+        app.initialize();app.store.load.assert_not_called()
+        app.client();app.client();app.store.load.assert_called_once()
+        self.assertTrue(app.key_checked)
+    def test_mac_reads_secret_without_requesting_item_access(self):
+        from unittest.mock import Mock
+        import credential_store
+        store=credential_store.MacStore.__new__(credential_store.MacStore)
+        store.find=Mock(return_value=('synthetic',None))
+        self.assertEqual(store.load(),'synthetic')
+        store.find.assert_called_once_with(item_ref=False)
+    def test_mac_save_looks_up_item_without_reading_old_secret(self):
+        from unittest.mock import Mock
+        import credential_store
+        store=credential_store.MacStore.__new__(credential_store.MacStore)
+        store.find=Mock(return_value=(None,123));store.sec=Mock();store.cf=Mock()
+        store.sec.SecKeychainItemModifyAttributesAndData.return_value=0
+        store.save('synthetic');store.find.assert_called_once_with(read=False)
+
 def component(definitions,objects):
     defs=[]
     for ident,(name,fields) in enumerate(definitions):

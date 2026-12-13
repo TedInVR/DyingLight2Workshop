@@ -1,5 +1,13 @@
 # Changes
 
+## 0.3.2
+
+- Fix native quitting deadlock: no JavaScript, modal dialogs or update copying inside the synchronous close callback; repeated quit requests share one worker.
+- Preserve active-job and unsaved-edit guards, update install/reopen behavior, and close the local server cleanly.
+- Add packaged GUI tests for native window close, Mac application quit and Command-Q bridge behavior, with bounded timeouts.
+- Defer Keychain reads until the first GarlicSaves action; cache the key per session. Read only the secret when loading and only the item reference when updating/deleting, avoiding unnecessary authorization requests.
+- Explain Allow versus Always Allow and possible reauthorization after ad-hoc signed app updates. Preserve key-free local editing.
+
 ## 0.3.1
 
 - Distinguish an explicitly closed free queue from key/permission errors and general server errors.

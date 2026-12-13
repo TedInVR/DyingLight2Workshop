@@ -92,24 +92,48 @@ class UpdateTests(unittest.TestCase):
         self.assertTrue(result['ready']);self.assertEqual(result['status'],'ready');self.assertFalse(result['busy'])
         self.assertTrue((updater.root()/'pending.json').exists())
         again=updater.Controller('0.2.0');self.assertTrue(again.view()['ready'])
-    def test_install_on_quit_respects_jobs_dirty_confirmation_and_auto_setting(self):
+    def close_and_wait(self,api,native=False):
+        import time
+        if native:self.assertFalse(api.closing())
+        else:api.close_app()
+        limit=time.monotonic()+3
+        while api.close_pending and time.monotonic()<limit:time.sleep(.005)
+        self.assertFalse(api.close_pending,'close worker did not finish')
+    def test_close_guards_and_update_handoff_run_without_javascript(self):
         from unittest.mock import Mock
         api=DesktopAPI(Mock());api.window=Mock();api.update=Mock();api.update.view.return_value={'ready':True}
-        with patch.object(server.app,'running',True):self.assertFalse(api.closing())
-        api.update.launch_installer.assert_not_called()
-        api.window.evaluate_js.return_value=True;api.window.create_confirmation_dialog.return_value=False
-        with patch.object(server.app,'running',False):self.assertFalse(api.closing())
-        api.update.launch_installer.assert_not_called()
-        api.window.evaluate_js.return_value=False
-        with patch.object(server.app,'running',False):self.assertTrue(api.closing())
+        api.window.evaluate_js.side_effect=AssertionError('close must not wait for JS')
+        with patch.object(server.app,'running',True):self.close_and_wait(api,native=True)
+        api.update.launch_installer.assert_not_called();api.window.destroy.assert_not_called()
+        api.dirty=True;api.window.create_confirmation_dialog.return_value=False
+        with patch.object(server.app,'running',False):self.close_and_wait(api,native=True)
+        api.window.destroy.assert_not_called();api.update.launch_installer.assert_not_called()
+        api.window.create_confirmation_dialog.return_value=True
+        with patch.object(server.app,'running',False):self.close_and_wait(api,native=True)
         api.update.launch_installer.assert_called_once_with(reopen=False)
-    def test_programmatic_close_checks_guards_before_destroying(self):
+        api.window.destroy.assert_called_once();self.assertTrue(api.closing())
+    def test_native_callback_returns_before_blocking_update_copy(self):
+        from unittest.mock import Mock
+        import threading
+        api=DesktopAPI(Mock());api.window=Mock();api.update=Mock();api.update.view.return_value={'ready':True}
+        entered=threading.Event();release=threading.Event()
+        api.update.launch_installer.side_effect=lambda **kwargs:(entered.set(),release.wait(3))
+        with patch.object(server.app,'running',False):
+            self.assertFalse(api.closing());self.assertTrue(entered.wait(1))
+            self.assertFalse(api.closing());api.window.destroy.assert_not_called()
+            release.set();self.close_and_wait(api)
+        api.update.launch_installer.assert_called_once();api.window.destroy.assert_called_once()
+    def test_explicit_update_quit_reopens_and_failure_keeps_window(self):
         from unittest.mock import Mock
         api=DesktopAPI(Mock());api.window=Mock();api.update=Mock();api.update.view.return_value={'ready':True}
-        api.window.evaluate_js.return_value=False
-        with patch.object(server.app,'running',False):api.install_update()
+        api.reopen_update=True
+        with patch.object(server.app,'running',False):self.close_and_wait(api)
         api.update.launch_installer.assert_called_once_with(reopen=True)
-        api.window.destroy.assert_called_once();self.assertTrue(api.close_preapproved)
+        api.window.destroy.assert_called_once()
+        api=DesktopAPI(Mock());api.window=Mock();api.update=Mock();api.update.view.return_value={'ready':True}
+        api.update.launch_installer.side_effect=OSError('copy failed')
+        with patch.object(server.app,'running',False):self.close_and_wait(api)
+        api.window.destroy.assert_not_called();self.assertFalse(api.close_preapproved)
     def test_application_lock_excludes_another_instance(self):
         one=updater.FileLock(self.base/'app.lock');two=updater.FileLock(self.base/'app.lock')
         self.assertTrue(one.acquire())

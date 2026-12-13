@@ -7,7 +7,7 @@ from save_editor import Save
 import garlic_client as garlic
 
 ROOT=Path(__file__).resolve().parent
-VERSION='0.3.1'
+VERSION='0.3.2'
 MAX=128*1024*1024
 
 class App:
@@ -16,7 +16,7 @@ class App:
         self.donor=None; self.output=None; self.report=None; self.undo=None;self.restore_record=None
         self.complete=False; self.source_paths=set(); self.result=None
         self.running=False; self.message='Ready.'; self.error=None; self.started=None
-        self.store=credential_store.default_store(); self.key=None
+        self.store=credential_store.default_store(); self.key=None;self.key_checked=False
         self.terms=False;self.usb=usb_saves.Registry();self.usb_source=None;self.source_fingerprint=None
         self.verified_pair=None;self.workflow='start';self.operation=None;self.character_cards=[];self.saved_backup=None;self.session_id=secrets.token_hex(8)
     def require(self):
@@ -28,7 +28,7 @@ class App:
                         donor=self.donor is not None,complete=self.complete,report=self.report,
                         running=self.running,message=self.message,error=self.error,
                         elapsed=int(time.monotonic()-self.started) if self.running else 0,
-                        key_saved=bool(self.key),result=bool(self.result),terms=self.terms,
+                        key_saved=bool(self.key),key_checked=self.key_checked,result=bool(self.result),terms=self.terms,
                         restoration=self.undo,session_id=self.session_id,workflow=self.workflow,operation=self.operation,characters=self.character_cards,
                         usb_source=({'drive':self.usb_source['drive'],'profile':self.usb_source['profile']} if self.usb_source else None),
                         can_write_usb=bool(self.verified_pair and self.usb_source),saved_backup=bool(self.saved_backup))
@@ -38,13 +38,18 @@ class App:
         (folder/'agreement-v1.txt').write_text('Accepted experimental save editing and optional GarlicSaves uploads.\n')
     def initialize(self):
         self.terms=(backup_storage.folder().parent/'agreement-v1.txt').exists()
+        # Do not prompt for Keychain permission while merely launching the app.
+    def load_key(self):
+        if self.key or self.key_checked:return
+        self.key_checked=True
         try:
             self.key=self.store.load()
             if not self.key:
                 previous=credential_store.default_store(b'local.ted.di2workshop.garlicsaves').load()
                 if previous:self.store.save(previous);self.key=previous
         except credential_store.CredentialError:
-            self.message='Secure key unavailable. Allow credential-store access or enter your worker key in GarlicSaves.'
+            self.key_checked=False  # A denied/canceled prompt can be retried.
+            raise
     def set_files(self,files,complete=False):
         candidates={n:v for n,v in files.items() if re.fullmatch(r'save_main_[0-9]+\.sav',PurePosixPath(n).name,re.I) or (not complete and b'EVersion::Patch' in v[:256])}
         if not candidates:raise ValueError('No recognized decrypted character files were found. Decrypt the PS4 container externally or use GarlicSaves first.')
@@ -143,6 +148,7 @@ class App:
     def notify(self,message):
         with self.lock:self.message=message
     def client(self):
+        self.load_key()
         if not self.key:raise ValueError('Enter your GarlicSaves worker key first.')
         return garlic.Client(self.key)
     def decrypt(self,items):
@@ -245,7 +251,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif self.path=='/key':
                     app.require()
                     if app.running:raise ValueError('Wait for the current operation to finish.')
-                    key=garlic.Client(body['key']).key;app.store.save(key);app.key=key;result={}
+                    key=garlic.Client(body['key']).key;app.store.save(key);app.key=key;app.key_checked=True;result={}
                 elif self.path=='/test':app.start(lambda:app.notify(app.client().test()['message']));result={}
                 elif self.path=='/decrypt':app.decrypt(body['files']);result={}
                 elif self.path=='/encrypt':app.encrypt();result={}

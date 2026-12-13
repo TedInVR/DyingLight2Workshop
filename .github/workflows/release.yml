@@ -63,6 +63,8 @@ jobs:
           cat mac-smoke.json
           'dist/Dying Light 2 Workshop.app/Contents/MacOS/Dying Light 2 Workshop' --network-smoke mac-network-smoke.json
           cat mac-network-smoke.json
+      - name: Test native close, quit and keyboard handling
+        run: python test_native_quit.py
       - name: Test real packaged update installation
         run: python test_update_install.py
       - uses: actions/upload-artifact@v4
