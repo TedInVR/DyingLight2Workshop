@@ -13,3 +13,5 @@ Reuse the previous app's worker key only via the same computer's OS credential s
 Use readable compact panels, independent options, native file dialogs, stable title/icon, keyboard close/quit and fit controls. Prevent wheel changes on numeric/select controls. Keep the guide and known limitations accessible in Help. Do not silently discard unexported selections on quit.
 
 Maintain the key-free local workflow for Save Wizard and compatible external decryptors. Accept supported raw decrypted files and data-only ZIPs without sce_sys metadata; only integrated encryption needs a complete package. Never make key setup a prerequisite for local editing.
+
+Maintain the in-app updater introduced in 0.2.0: Help → Check for Updates must check/download within the app, not just open a browser. Default automatic checks at launch/every 15 minutes while open, private update-cache storage (never Downloads), install queued updates on quit and offer Quit & Install Update with reopen. Keep the Mac app and Development folder in Applications. Preserve user support storage and OS credentials. An older app without updater code requires a clearly explained one-time bootstrap.

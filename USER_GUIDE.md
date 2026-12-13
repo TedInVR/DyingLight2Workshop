@@ -1,6 +1,6 @@
 # Dying Light 2 Workshop — User Guide
 
-Version 0.1.3 · Experimental Mac and Windows preview
+Version 0.2.0 · Experimental Mac and Windows preview
 
 ## What this app edits
 
@@ -17,7 +17,29 @@ Download the latest release ZIP for Windows, Apple Silicon Mac, or Intel Mac. Ex
 - **Mac:** run `Install-Mac.command`. The app and separate Development folder go in Applications. If you install manually, drag both folders there. Quit the running app before replacing it. These builds require macOS 15 or later, are ad-hoc signed and are not Apple notarized.
 - **Windows:** run `Install-Windows.cmd`. This installs the complete app folder in your per-user Programs folder and creates a desktop shortcut. Keep its `_internal` runtime files with the executable. Microsoft Edge WebView2 Runtime is required; a separate Python installation is not.
 
-The first launch explains experimental-save risks and optional online processing. Acceptance is stored locally, so returning users are not repeatedly interrupted. Help contains the guide, an update link and About. Check for Updates opens the GitHub releases page, including experimental previews; this first version does not silently replace the app. Reinstalling preserves the per-user backup folder and OS credential entry.
+The first launch explains experimental-save risks and optional online processing. Acceptance is stored locally, so returning users are not repeatedly interrupted. Help contains the guide, an update link and About. Starting with 0.2.0, Check for Updates checks and downloads inside the app. See Automatic updates below. Reinstalling preserves the per-user backup folder and OS credential entry.
+
+## Automatic updates
+
+Use **Help → Check for Updates**, or select **Updates** in the sidebar. Workshop checks GitHub, chooses the package for your computer, downloads it privately and verifies its SHA-256 checksum and application identity. Mac packages also undergo signature verification. No GitHub login or GarlicSaves key is used for updates.
+
+**Automatically check and download updates** is on by default. Checks run at launch and every 15 minutes while Workshop is open. A downloaded, verified update is queued until you quit; the running app is not overwritten. With automatic updates enabled, ordinary quitting installs the queued update and leaves the app closed. **Quit & Install Update** installs and then reopens Workshop. If you have unexported edits, you must choose whether to discard them before quitting. Active GarlicSaves jobs prevent quitting for an update.
+
+To keep a queued update from installing on ordinary quit, turn automatic updates off. You can still use Check for Updates, Download Update and Quit & Install Update manually. Update errors appear on the Updates page. An installation failure attempts to restore both the previous app and its Development folder.
+
+On Mac, the app remains `/Applications/Dying Light 2 Workshop.app` and its Development folder remains beside it in Applications. Updates download to `~/Library/Application Support/Dying Light 2 Workshop/Updates`, not Downloads. Windows update storage is `%LOCALAPPDATA%/Dying Light 2 Workshop/Updates`, and the installed app stays in its per-user Programs folder. Your saves, backups, saved key and first-use agreement are outside the app and are not replaced by updates.
+
+Versions 0.1.x do not contain this updater. **One last manual installation of 0.2.0 is necessary** to add it; their old Check for Updates menu cannot install the missing code. Download the built release ZIP for your Mac/PC, not the green Code → Download ZIP source archive. Quit the old version, extract the release and run its installer. After this bootstrap, use the in-app update controls. This one-time archive may be deleted after successful installation.
+
+To avoid Downloads even for this bootstrap, quit Workshop and run this in Terminal:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/TedInVR/DyingLight2Workshop/main/Bootstrap-Mac.command | /bin/bash
+```
+
+This runs the installer from this project’s public GitHub repository. It chooses Apple Silicon or Intel, downloads the built app and checksum to private application support storage, verifies the archive, installs the app/Development folder into Applications and removes the temporary files. It does not require Python or your GarlicSaves key.
+
+The updater checks complete public experimental releases as well as normal releases, and requires Mac Apple Silicon, Mac Intel and Windows ZIPs to be present before offering a version. It checks file integrity and app identity; that does not certify gameplay edits or trophy compatibility. The updater does not run checks while Workshop is completely closed; it installs an already downloaded update when you quit.
 
 ## Back up before testing
 
@@ -149,7 +171,7 @@ A matching container does not guarantee that an experimental gameplay edit works
 
 **“A worker key is available in secure storage” means only that Workshop found a saved key.** Leave the empty replacement-key field alone and use Test connection to check authentication. A connection error is not automatically a rejected key.
 
-Version 0.1.3 includes its own public HTTPS root certificates. Earlier bundled builds could rely on a certificate path present on the build computer but absent on your Mac. If 0.1.2 shows only “Could not reach GarlicSaves,” install 0.1.3 and retry Test connection; your saved key and backups remain in their existing locations. The earlier generic message does not identify the exact cause on your computer.
+Version 0.2.0 includes its own public HTTPS root certificates. Earlier bundled builds could rely on a certificate path present on the build computer but absent on your Mac. If 0.1.2 shows only “Could not reach GarlicSaves,” install the current release and retry Test connection; your saved key and backups remain in their existing locations. The earlier generic message does not identify the exact cause on your computer.
 
 - **TLS_CA_BUNDLE:** reinstall the current release; its bundled certificate data could not be loaded.
 - **TLS_CERTIFICATE / TLS_HANDSHAKE:** secure connection verification or negotiation failed; authentication has not been confirmed. Do not disable certificate verification. If current-version errors persist, investigate HTTPS interception by VPN/proxy/security software.

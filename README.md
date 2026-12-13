@@ -2,7 +2,13 @@
 
 A free, experimental **Mac and Windows desktop editor for PS4 Dying Light 2 saves**, including the PS4 game played on a PS5. It opens individual decrypted character files or a complete decrypted PS4 save package, and offers an optional GarlicSaves workflow for decryption and encryption.
 
-**Current preview: 0.1.3.** Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
+**Current preview: 0.2.0.** Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
+
+## In-app updates and Applications
+
+From version 0.2.0, **Help → Check for Updates** checks and downloads inside Workshop. Automatic checks run at launch and every 15 minutes while the app is open. Downloads stay in private application support storage, never Downloads. A verified update installs when you quit, or **Quit & Install Update** installs immediately after quitting and reopens the app. Saves, backups, agreement state and OS-stored worker keys are preserved. The automatic-update setting can be changed on the Updates page.
+
+On Mac, the app and Development folder stay in **Applications**. Existing versions 0.1.x need one final manual installation of 0.2.0 because their Check for Updates command only opened a web page. Once installed, future updates use the in-app process. For the one-time Mac bootstrap without anything in Downloads, quit Workshop and run `curl -fsSL https://raw.githubusercontent.com/TedInVR/DyingLight2Workshop/main/Bootstrap-Mac.command | /bin/bash` in Terminal. The bootstrap downloads and checksum-verifies the built app in private update storage, installs it in Applications and removes its temporary files. Checks include experimental releases only after all three platform packages are uploaded.
 
 ## Downloads and installation
 
@@ -76,7 +82,7 @@ python -m pip install -r requirements-desktop.txt
 python desktop.py
 ```
 
-For backend/UI development without a native shell: `python server.py`. Run `python -m unittest -v test_workshop.py`. UI checks use `npm install --ignore-scripts` followed by `npm test`. Build on the target OS using `python build.py`.
+For backend/UI development without a native shell: `python server.py`. Run `python -m unittest -v test_workshop.py test_updater.py`. UI checks use `npm install --ignore-scripts` followed by `npm test`. Build on the target OS using `python build.py`.
 
 See [DEVELOPMENT.md](DEVELOPMENT.md) for format constraints and validation, [CHANGELOG.md](CHANGELOG.md) for changes and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for dependencies. Every shipped change must update the README, User Guide and changelog. Public tests use synthetic saves; personal research saves are never published.
 

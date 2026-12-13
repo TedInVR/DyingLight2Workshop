@@ -32,8 +32,16 @@ For every release, update README.md, USER_GUIDE.md, User-Guide.html and CHANGELO
 
 ## Not implemented in 0.1
 
-Automatic app replacement, direct USB installation, removal of inserted skill/item records, arbitrary story reset, native PS5 saves, a verified independent skill-point editor, trophy repair, exact continuous hold-R1 jump confirmation and a live DL2 GarlicSaves round trip. Keep these limits visible rather than silently treating an experiment as a finished implementation.
+Direct USB installation, removal of inserted skill/item records, arbitrary story reset, native PS5 saves, a verified independent skill-point editor, trophy repair, exact continuous hold-R1 jump confirmation and a live DL2 GarlicSaves round trip. Keep these limits visible rather than silently treating an experiment as a finished implementation.
 
 ## Bundled HTTPS regression
 
 `garlic_client.tls_context()` explicitly loads certifi public roots and optionally adds default configured roots; hostname checking and CERT_REQUIRED stay enabled. certifi is imported lazily so offline parsing does not require networking setup. PyInstaller collects the bundle explicitly. Self-tests assert nonempty trusted roots, and every packaged executable runs `--network-smoke` against the fixed API endpoint with no key, account or save. HTTP status only proves a TLS response, not successful authentication or job permission. Connection messages use fixed reason codes, never raw exception text that could expose proxy credentials or request details.
+
+## Updates (0.2.0)
+
+`updater.py` checks the fixed public GitHub repository without credentials, including complete preview releases. Asset digests come from authenticated HTTPS GitHub API metadata. Downloads are bounded, streamed and hashed; the chosen archive must have the exact expected repository/tag/filename URL. A redirect handler permits only trusted GitHub HTTPS asset hosts. ZIP extraction rejects traversal, duplicate paths, special files, outside/broken/cyclic links and entries beneath symlinks, while preserving legitimate PyInstaller Mac framework links and executable modes. Version/platform/app-ID metadata and Mac codesign checks validate the application.
+
+The desktop controller checks in the background at startup and every 900 seconds. Main-app lifecycle and update-download file locks serialize launch/install and network work. The old frozen app is copied into private update storage as a detached helper, avoiding loaded Windows executable/DLL locks. That helper waits for the parent process to exit, takes the lifecycle lock, rechecks the archive and application, and swaps the app plus Development folder with rollback. Explicit Quit & Install reopens; normal automatic-update quitting stays closed. Source launches cannot replace an installed app. Updates do not read GarlicSaves credentials or user save files.
+
+`test_updater.py` uses synthetic payloads. `test_update_install.py` extracts and installs the real platform build into an isolated temporary Applications directory, validates it and runs the new executable. It does not replace the CI runner's actual Applications folder. Documentation checks and both guide formats must accompany every shipped source change.

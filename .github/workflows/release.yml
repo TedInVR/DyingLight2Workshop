@@ -39,7 +39,7 @@ jobs:
           git diff --exit-code -- User-Guide.html
       - name: Test core, service and UI
         run: |
-          python -m unittest -v test_workshop.py
+          python -m unittest -v test_workshop.py test_updater.py
           npm ci --ignore-scripts
           npm test
       - name: Build platform app
@@ -63,6 +63,8 @@ jobs:
           cat mac-smoke.json
           'dist/Dying Light 2 Workshop.app/Contents/MacOS/Dying Light 2 Workshop' --network-smoke mac-network-smoke.json
           cat mac-network-smoke.json
+      - name: Test real packaged update installation
+        run: python test_update_install.py
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.label }}

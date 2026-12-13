@@ -1,5 +1,15 @@
 # Changes
 
+## 0.2.0
+
+- Implement Help → Check for Updates inside the app, with startup/15-minute checks and automatic private downloads.
+- Add Updates page, persistent ready-to-install banner, automatic-update setting and Quit & Install Update with restart.
+- Install queued updates only after the editor exits; preserve Applications location, user backups and credentials.
+- Validate checksums, platform/version metadata, safe ZIP links and Mac signatures; roll back app/development folder swaps on failure.
+- Add updater regression tests and real packaged update installation checks on Mac and Windows.
+- Add a Mac bootstrap command that installs without using Downloads.
+- Document the one-time 0.1.x bootstrap; future updates avoid Downloads entirely.
+
 ## 0.1.3
 
 - Bundle and explicitly load public HTTPS CA certificates, avoiding build-computer certificate-path dependencies.

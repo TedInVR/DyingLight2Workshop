@@ -1,7 +1,7 @@
 const fs=require('fs'),assert=require('assert'),{JSDOM}=require('jsdom');
 const html=fs.readFileSync('index.html','utf8');let requests=[];
 const fake={version:'0.1.0',files:['save_main_0.sav','save_main_1.sav'],selected:'save_main_1.sav',summary:{sha256:'abc',health:{m_Health:85,m_AntizinLevel:1.37},buffs:{AntizinCapacityUpgradeStamina_skill:1},inventory:[{name:'Throwable_Coin',group:'Main',container:'Equipment',count:48}],inhibitors:0,bytes:1000,version:'Patch30_v141',broom:false},donor:true,complete:true,terms:true,message:'Ready.',restoration:null};
-const dom=new JSDOM(html,{url:'http://127.0.0.1:1234/',runScripts:'dangerously',beforeParse(w){w.setInterval=()=>0;w.fetch=async(path,opts)=>{requests.push([path,opts]);return {ok:true,json:async()=>path==='/state'?structuredClone(fake):{changes:['stamina'],status:'Experimental',bytes:1000,after:'def'}}};}});
+const dom=new JSDOM(html,{url:'http://127.0.0.1:1234/',runScripts:'dangerously',beforeParse(w){w.setInterval=()=>0;w.scrollTo=()=>{};w.fetch=async(path,opts)=>{requests.push([path,opts]);return {ok:true,json:async()=>path==='/state'?structuredClone(fake):{changes:['stamina'],status:'Experimental',bytes:1000,after:'def'}}};}});
 (async()=>{await new Promise(r=>setTimeout(r,40));const w=dom.window,d=w.document;
 assert.equal(d.querySelectorAll('#characterSelect option').length,2);assert.equal(d.getElementById('characterSelect').value,'save_main_1.sav');
 assert(!d.getElementById('broom').disabled);assert.equal(d.querySelectorAll('#items tr').length,1);
@@ -10,5 +10,6 @@ assert.equal(JSON.parse(requests.findLast(r=>r[0]==='/preview')[1].body).options
 d.getElementById('jump').dispatchEvent(new w.Event('change',{bubbles:true}));assert(d.getElementById('review').hidden);
 const before=requests.length;await w.encrypt();assert.equal(requests.length,before);assert(d.getElementById('status').textContent.includes('Preview'));
 fake.restoration={format:'DL2W-restore-1',entries:[{name:'height_jump_skill',type:'Buffs::BuffInstance',field:'m_StackCount',value:1}]};await w.refresh();const box=d.querySelector('[data-restore]');box.checked=true;await w.refresh();assert(d.querySelector('[data-restore]').checked,'polling must preserve restore selections');
+w.renderUpdateState({automatic:true,status:'ready',version:'0.3.0',ready:true,message:'Verified update ready',notes:'notes',busy:false});assert(!d.getElementById('updateBanner').hidden);assert(!d.getElementById('installUpdate').hidden);assert(d.getElementById('autoUpdates').checked);
 w.resetOptions();assert(!d.getElementById('stamina').checked);assert(d.getElementById('review').hidden);
 console.log('UI interaction checks passed');dom.window.close();})().catch(e=>{console.error(e);process.exitCode=1;dom.window.close()});

@@ -5,7 +5,7 @@ from PIL import Image, ImageDraw
 from server import VERSION
 ROOT=Path(__file__).resolve().parent
 NAME='Dying Light 2 Workshop'
-PUBLIC=['README.md','USER_GUIDE.md','User-Guide.html','THIRD_PARTY_NOTICES.md','LICENSE','CHANGELOG.md','AGENTS.md','DEVELOPMENT.md','desktop.py','server.py','save_editor.py','save_reader.py','credential_store.py','backup_storage.py','ps4_backups.py','garlic_client.py','windows_runtime.py','index.html','build.py','requirements-desktop.txt','test_workshop.py','test_ui.cjs','package.json','package-lock.json','render_guide.py','check_docs.py','RELEASE_NOTES.md','Install-Mac.command','Install-Windows.cmd','Install-Windows.ps1']
+PUBLIC=['README.md','USER_GUIDE.md','User-Guide.html','THIRD_PARTY_NOTICES.md','LICENSE','CHANGELOG.md','AGENTS.md','DEVELOPMENT.md','desktop.py','updater.py','test_updater.py','test_update_install.py','server.py','save_editor.py','save_reader.py','credential_store.py','backup_storage.py','ps4_backups.py','garlic_client.py','windows_runtime.py','index.html','build.py','requirements-desktop.txt','test_workshop.py','test_ui.cjs','package.json','package-lock.json','render_guide.py','check_docs.py','RELEASE_NOTES.md','Install-Mac.command','Bootstrap-Mac.command','Install-Windows.cmd','Install-Windows.ps1']
 
 def main():
     if sys.platform not in ('win32','darwin'):raise SystemExit('Run builds on the target operating system.')
@@ -41,9 +41,11 @@ def main():
         import plistlib
         info=app/'Contents'/'Info.plist';meta=plistlib.loads(info.read_bytes());meta.update(CFBundleShortVersionString=VERSION,CFBundleVersion=VERSION,NSHighResolutionCapable=True,CFBundleDisplayName=NAME)
         info.write_bytes(plistlib.dumps(meta))
+        (app/'Contents/Resources/workshop-version.json').write_text(json.dumps({'version':VERSION,'platform':label,'app_id':'local.ted.dl2workshop'}))
         subprocess.run(['codesign','--force','--deep','--sign','-',str(app)],check=True)
         shutil.copytree(app,stage/app.name,symlinks=True);shutil.copy2(ROOT/'Install-Mac.command',stage);os.chmod(stage/'Install-Mac.command',0o755)
     else:
+        (ROOT/'dist'/NAME/'workshop-version.json').write_text(json.dumps({'version':VERSION,'platform':label,'app_id':'local.ted.dl2workshop'}))
         shutil.copytree(ROOT/'dist'/NAME,stage/NAME);shutil.copy2(ROOT/'Install-Windows.cmd',stage);shutil.copy2(ROOT/'Install-Windows.ps1',stage)
     dev=stage/(NAME+' Development');dev.mkdir()
     for name in PUBLIC:shutil.copy2(ROOT/name,dev/name)
