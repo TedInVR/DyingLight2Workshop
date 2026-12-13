@@ -64,3 +64,5 @@
 - Added README, in-app User Guide, developer notes, synthetic tests, privacy-aware packaging and documented trophy limits.
 
 Quit preparation also waits briefly for pending window replies before disposing the browser view, so a keyboard or update-button request cannot leave its reply thread waiting on a closed window. This happens outside the native close callback.
+
+The native bridge now exposes only the intended app actions. Internal GUI objects are private to Python, preventing recursive startup inspection that could delay readiness and keyboard handling.

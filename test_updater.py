@@ -134,6 +134,14 @@ class UpdateTests(unittest.TestCase):
         api.update.launch_installer.side_effect=OSError('copy failed')
         with patch.object(server.app,'running',False):self.close_and_wait(api)
         api.window.destroy.assert_not_called();self.assertFalse(api.close_preapproved)
+    def test_bridge_does_not_expose_gui_modules_or_internal_objects(self):
+        from desktop import NativeBridge
+        from unittest.mock import Mock
+        bridge=NativeBridge(DesktopAPI(Mock()))
+        public={n for n in dir(bridge) if not n.startswith('_')}
+        self.assertEqual(public,set(NativeBridge.ACTIONS)|{'ACTIONS'})
+        self.assertTrue(all(callable(getattr(bridge,n)) for n in NativeBridge.ACTIONS))
+        self.assertNotIn('window',public);self.assertNotIn('webview',public)
     def test_application_lock_excludes_another_instance(self):
         one=updater.FileLock(self.base/'app.lock');two=updater.FileLock(self.base/'app.lock')
         self.assertTrue(one.acquire())

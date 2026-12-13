@@ -4,6 +4,14 @@ from pathlib import Path
 import server, backup_storage, updater
 
 RELEASES='https://github.com/TedInVR/DyingLight2Workshop/releases'
+class NativeBridge:
+    """Expose only intended actions; never traverse the GUI module or window."""
+    ACTIONS=('scan_usb_saves','choose_usb_drive','open_usb_save','save_file',
+             'set_dirty','close_app','open_site','open_backups','check_updates',
+             'download_update','automatic_updates','install_update')
+    def __init__(self,api):
+        for name in self.ACTIONS:setattr(self,name,getattr(api,name))
+
 class DesktopAPI:
     def __init__(self,webview):
         self.webview=webview;self.window=None;self.update=None
@@ -193,7 +201,7 @@ def main():
     if not app_lock.acquire():raise RuntimeError('Workshop is already running, or an update is installing. Try again shortly.')
     http,url=server.launch();threading.Thread(target=http.serve_forever,daemon=True).start()
     api=DesktopAPI(webview)
-    window=webview.create_window('Dying Light 2 Workshop',url,js_api=api,width=1200,height=900,min_size=(850,650),background_color='#101713')
+    window=webview.create_window('Dying Light 2 Workshop',url,js_api=NativeBridge(api),width=1200,height=900,min_size=(850,650),background_color='#101713')
     api.window=window;window.events.closing+=api.closing
     smoke='--quit-smoke' in sys.argv
     if not smoke:window.events.loaded+=api.initialize_updates
