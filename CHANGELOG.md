@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.1
+
+- Distinguish an explicitly closed free queue from key/permission errors and general server errors.
+- Explain HTTP 500 without claiming that the key was accepted or that a job was created.
+- Offer the key-free external-file route directly from the problem screen.
+
 ## 0.3.0
 
 - Replace the technical service page with a guided USB → character → edit → save-back workflow.

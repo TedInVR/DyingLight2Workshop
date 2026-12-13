@@ -2,7 +2,7 @@
 
 A free, experimental **Mac and Windows desktop editor for PS4 Dying Light 2 saves**, including the PS4 game played on a PS5. It opens individual decrypted character files or a complete decrypted PS4 save package, and offers an optional GarlicSaves workflow for decryption and encryption.
 
-**Current preview: 0.3.0.** Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
+**Current preview: 0.3.1.** Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
 
 ## Start with your USB save
 
@@ -95,3 +95,5 @@ See [DEVELOPMENT.md](DEVELOPMENT.md) for format constraints and validation, [CHA
 Version 0.1.3 bundles the public CA certificate roots used for HTTPS verification, so Mac/Windows releases do not depend on a Python certificate path from the build computer. Certificate verification remains enabled. Connection errors now distinguish certificate/TLS, DNS, timeout and network failures from an actual 401/403 key or permission response. A saved-key message means a key exists locally; only a successful connection test confirms authentication.
 
 Release smoke checks exercise the bundled executable against the HTTPS API endpoint without credentials or saves. This proves HTTPS connectivity from the build runner, not your Mac’s network, API-job permission or a successful save round trip.
+
+GarlicSaves may temporarily close its free queue. Workshop distinguishes an explicit free-queue-closed service response from a rejected key or a general server error. An HTTP 500 response alone does not prove queue closure, key validity or job creation. The key-free Save Wizard/external-file route remains available; Workshop cannot bypass the service’s queue policy.

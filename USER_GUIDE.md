@@ -1,6 +1,6 @@
 # Dying Light 2 Workshop — User Guide
 
-Version 0.3.0 · Mac and Windows · Experimental
+Version 0.3.1 · Mac and Windows · Experimental
 
 ## Your save is on a USB drive: start here
 
@@ -85,6 +85,8 @@ If automatic USB detection cannot be used, Settings also has **Advanced: open th
 The main progress screen says whether Workshop is opening or saving and shows elapsed time. Queue waiting is not an estimate of completion. Keep the app open while a service job is running. **Technical details** retains the exact service message if troubleshooting requires it.
 
 - **Connection key rejected:** check the key in Settings. Do not post it in screenshots or chat.
+- **Free queue closed:** GarlicSaves explicitly reported that its free submissions are closed. Wait, or choose Open a Save Wizard file instead. Do not replace the key just because the queue is closed.
+- **Server error / HTTP 500:** the app reached the server, but the request failed there. That alone does not prove queue closure, authentication or job creation. Check the job on the website before retrying a submitted save.
 - **App access denied:** ask GarlicSaves administrators about general save-job access for that key.
 - **Secure connection failed:** install the current Workshop version and inspect Error details. Versions since 0.1.3 include their own HTTPS root certificates. Do not disable certificate verification.
 - **USB disconnected:** reconnect the same drive and retry writing the already checked result.

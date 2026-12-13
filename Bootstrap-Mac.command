@@ -3,7 +3,7 @@
 set -euo pipefail
 if [ "$(uname -s)" != 'Darwin' ]; then echo 'This installer is for macOS.'; exit 1; fi
 case "$(uname -m)" in arm64) LABEL='Mac-AppleSilicon';; x86_64) LABEL='Mac-Intel';; *) echo 'Unsupported Mac architecture.'; exit 1;; esac
-VERSION='0.3.0'
+VERSION='0.3.1'
 BASE="https://github.com/TedInVR/DyingLight2Workshop/releases/download/v$VERSION"
 SUPPORT="$HOME/Library/Application Support/Dying Light 2 Workshop/Updates"
 mkdir -p "$SUPPORT"

@@ -31,5 +31,6 @@ await w.confirmSave();const save=requests.findLast(r=>r[0]==='/save-usb');assert
 fake.running=false;fake.workflow='done';await w.refresh();assert(!d.getElementById('done').hidden);assert.equal(w.workshopDirty,false);
 Object.assign(fake,{workflow:'editing',usb_source:null,complete:false});await w.refresh();assert.equal(d.getElementById('saveMain').textContent,'Export edited file');
 fake.restoration={format:'DL2W-restore-1',entries:[{name:'height_jump_skill',type:'Buffs::BuffInstance',field:'m_StackCount',value:1}]};await w.refresh();const box=d.querySelector('[data-restore]');box.checked=true;await w.refresh();assert(d.querySelector('[data-restore]').checked,'polling must preserve restore selections');
+fake.workflow='error';fake.operation='decrypt';fake.error='service problem [FREE_QUEUE_CLOSED]';await w.refresh();assert(d.getElementById('problemText').textContent.includes('free queue'));w.externalRoute();assert(d.getElementById('externalRoute').open);
 w.renderUpdateState({automatic:true,status:'ready',version:'0.4.0',ready:true,message:'Verified update ready',notes:'notes',busy:false});assert(!d.getElementById('updateBanner').hidden);
 console.log('Guided USB, character selection, review, local export and update UI checks passed');dom.window.close();})().catch(e=>{console.error(e);process.exitCode=1;dom.window.close()});

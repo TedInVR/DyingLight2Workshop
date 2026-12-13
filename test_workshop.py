@@ -167,6 +167,15 @@ class ConnectionTests(unittest.TestCase):
             self.assertFalse(req.has_header('X-worker-key'));self.assertFalse(req.has_header('Cookie'))
             self.assertEqual(result['https_response'],401)
             self.assertFalse(result['authenticated']);self.assertFalse(result['save_uploaded'])
+    def test_service_errors_distinguish_queue_closure_from_general_server_failure(self):
+        import io
+        for status,body,expected in [(503,b'{"detail":"Free submissions are closed until further notice."}','FREE_QUEUE_CLOSED'),(500,b'{"error":"synthetic internal failure with synthetic-secret"}','SERVICE_HTTP_500'),(403,b'{"error":"general save API access disabled"}','denied access')]:
+            with self.subTest(status=status),patch.object(garlic.request,'build_opener') as build:
+                client=garlic.Client('synthetic-worker-key-0001')
+                build.return_value.open.side_effect=error.HTTPError(garlic.BASE+'/jobs',status,'synthetic',{},io.BytesIO(body))
+                with self.assertRaises(garlic.ServiceError) as caught:client.test()
+                self.assertIn(expected,str(caught.exception));self.assertNotIn('synthetic-secret',str(caught.exception))
+        self.assertFalse(garlic.free_queue_closed(b'Free queue is not closed.'))
     def test_http_auth_rejection_is_distinct_from_connection_failure(self):
         with patch.object(garlic.request,'build_opener') as build:
             client=garlic.Client('synthetic-worker-key-0001')

@@ -161,6 +161,12 @@ def encrypted_files(files,account,title,savename='DATA'):
     base='PS4/SAVEDATA/'+account+'/'+title+'/'
     return {base+savename:files[name],base+savename+'.bin':files[name+'.bin']}
 
+def free_queue_closed(raw):
+    # Inspect bounded error text only to select a fixed message; never echo it.
+    text=raw.decode('utf-8','ignore').lower()
+    if re.search(r'(not|no longer)\s+(?:currently\s+)?closed',text):return False
+    return bool(re.search(r'free.{0,50}(queue|submissions?).{0,100}(closed|disabled|paused|suspended)',text))
+
 class Client:
     def __init__(self,key):
         if not isinstance(key,str) or not re.fullmatch(r'[A-Za-z0-9_-]{16,256}',key.strip()):raise ServiceError('Enter the worker key issued by GarlicSaves.')
@@ -176,6 +182,10 @@ class Client:
                 if len(raw)>(LIMIT if binary else 1024*1024):raise ServiceError('Service response exceeds the size limit.')
                 return raw if binary else json.loads(raw)
         except error.HTTPError as e:
+            try:body=e.read(16384)
+            except (OSError,ValueError,AttributeError):body=b''
+            if free_queue_closed(body):raise ServiceError('GarlicSaves says its free queue is closed. Try again later, or open a file already decrypted with Save Wizard or another tool. Your key has not been confirmed or rejected by this response. [FREE_QUEUE_CLOSED]') from None
+            if 500<=e.code<=599:raise ServiceError('GarlicSaves could not complete this request because its server returned an error. If you submitted a save, check its job on the website before trying again. This response does not confirm or reject your key. [SERVICE_HTTP_'+str(e.code)+']') from None
             if e.code==401:raise ServiceError('GarlicSaves rejected this worker key. Check the key and that it is active.') from None
             if e.code==403:raise ServiceError('GarlicSaves denied access. Check your worker key. If it is valid, ask GarlicSaves administrators to enable general save-job API access for this key.') from None
             if e.code==429:raise ServiceError('GarlicSaves is busy or rate-limiting requests. Please try later.') from None
