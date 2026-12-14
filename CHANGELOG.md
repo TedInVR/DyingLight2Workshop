@@ -1,5 +1,11 @@
 # Changes
 
+## 0.3.3
+
+- Fix native file export throwing a JavaScript exception after successful disk writes because the redesigned page no longer has a `status` element. Return structured success/errors to the frontend instead of updating DOM from Python.
+- Display success and cancellation separately from export errors; retain unsaved selections after cancellation/failure and restoration-only exports.
+- Add synthetic regression checks for real export writes, destination backups, failed replacements, cancellation and the frontend result messages.
+
 ## 0.3.2
 
 - Fix the desktop content policy blocking pywebview native bridge replies on Mac; permit required dynamic bridge code only in the desktop shell, preserving host/origin/token checks and external-content restrictions.

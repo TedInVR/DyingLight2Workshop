@@ -142,6 +142,36 @@ class UpdateTests(unittest.TestCase):
         self.assertEqual(public,set(NativeBridge.ACTIONS)|{'ACTIONS'})
         self.assertTrue(all(callable(getattr(bridge,n)) for n in NativeBridge.ACTIONS))
         self.assertNotIn('window',public);self.assertNotIn('webview',public)
+    def test_export_writes_and_backs_up_without_touching_page(self):
+        import base64
+        from unittest.mock import Mock
+        api=DesktopAPI(Mock());api.window=Mock()
+        api.window.evaluate_js.side_effect=AssertionError('Native export must not write to page elements')
+        destination=self.base/'save_main_1.sav';destination.write_bytes(b'original synthetic save')
+        api.window.create_file_dialog.return_value=(str(destination),)
+        result=api.save_file('save_main_1.sav',base64.b64encode(b'edited synthetic save').decode())
+        self.assertTrue(result['saved']);self.assertEqual(destination.read_bytes(),b'edited synthetic save')
+        import backup_storage
+        backups=list(backup_storage.folder().glob('*.sav'))
+        self.assertEqual(len(backups),1);self.assertEqual(backups[0].read_bytes(),b'original synthetic save')
+        api.window.evaluate_js.assert_not_called()
+    def test_failed_export_keeps_destination_and_returns_original_error(self):
+        import base64
+        from unittest.mock import Mock
+        api=DesktopAPI(Mock());api.window=Mock();destination=self.base/'save_main_1.sav';destination.write_bytes(b'original')
+        api.window.create_file_dialog.return_value=(str(destination),)
+        with patch('desktop.os.replace',side_effect=OSError('Synthetic write failure')):
+            result=api.save_file('save_main_1.sav',base64.b64encode(b'edited').decode())
+        self.assertEqual(result['error'],'Synthetic write failure');self.assertEqual(destination.read_bytes(),b'original')
+        self.assertFalse(list(self.base.glob('*.tmp')));api.window.evaluate_js.assert_not_called()
+    def test_cancel_export_preserves_dirty_state(self):
+        import base64
+        from unittest.mock import Mock
+        api=DesktopAPI(Mock());api.window=Mock();api.dirty=True
+        api.window.create_file_dialog.return_value=None
+        result=api.save_file('save_main_1.sav',base64.b64encode(b'edited').decode())
+        self.assertFalse(result['saved']);self.assertTrue(result['canceled']);self.assertTrue(api.dirty)
+        api.window.evaluate_js.assert_not_called()
     def test_application_lock_excludes_another_instance(self):
         one=updater.FileLock(self.base/'app.lock');two=updater.FileLock(self.base/'app.lock')
         self.assertTrue(one.acquire())

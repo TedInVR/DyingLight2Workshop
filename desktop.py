@@ -79,7 +79,7 @@ class DesktopAPI:
             raw=base64.b64decode(data,validate=True)
             if len(raw)>server.MAX:raise ValueError('Export exceeds 128 MB.')
             chosen=self.window.create_file_dialog(self.webview.FileDialog.SAVE,save_filename=name)
-            if not chosen:return {'message':'Export canceled; staged edits are still available.'}
+            if not chosen:return {'message':'Export canceled; your edits are still available.','saved':False,'canceled':True}
             path=Path(chosen[0] if isinstance(chosen,(list,tuple)) else chosen)
             if backup_storage.protects(path):raise ValueError('Choose another folder; automatic backups are protected.')
             if path.is_symlink():raise ValueError('Choose a regular destination file.')
@@ -89,10 +89,8 @@ class DesktopAPI:
                 with temporary.open('xb') as f:f.write(raw);f.flush();os.fsync(f.fileno())
                 os.replace(temporary,path)
             finally:temporary.unlink(missing_ok=True)
-            self.window.evaluate_js("document.getElementById('status').textContent="+json.dumps('Saved '+path.name+'.'))
             return {'message':'Saved '+path.name,'saved':True}
         except Exception as exc:
-            self.window.evaluate_js("document.getElementById('status').textContent="+json.dumps(str(exc)))
             return {'error':str(exc)}
     def set_dirty(self,value):
         self.dirty=bool(value)

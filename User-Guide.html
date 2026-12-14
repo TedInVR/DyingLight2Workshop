@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><title>Dying Light 2 Workshop — User Guide</title><style>body{font:16px/1.65 system-ui;max-width:900px;margin:35px auto;padding:0 25px;background:#101713;color:#edf4eb}h1,h2,h3{color:#b9e26c}a{color:#c8e894}table{border-collapse:collapse;width:100%}td,th{border:1px solid #526254;padding:9px;text-align:left}code,pre{background:#243127;padding:3px;overflow-wrap:anywhere}pre{padding:12px}</style><h1>Dying Light 2 Workshop — User Guide</h1>
-<p>Version 0.3.2 · Mac and Windows · Experimental</p>
+<p>Version 0.3.3 · Mac and Windows · Experimental</p>
 <h2>Your save is on a USB drive: start here</h2>
 <p>You do not need to understand the save’s internal files or set up the connection again every time.</p>
 <ol>
@@ -40,7 +40,7 @@
 <li>On <strong>Open save</strong>, expand <strong>I already have a decrypted file from Save Wizard or another tool</strong>.</li>
 <li>Choose the decrypted file or ZIP. Renamed and extensionless compatible raw files are accepted too.</li>
 <li>Choose a character and edit it.</li>
-<li>Click <strong>Export edited file</strong> and save the output.</li>
+<li>Click <strong>Export edited file</strong> and save the output. A successful export displays <strong>Saved</strong> with the filename. Canceling keeps your edits available; a failed write shows an error.</li>
 <li>Use the same external tool/service to re-import and encrypt the edited file for your PlayStation.</li>
 </ol>
 <p>No GarlicSaves key is required for local opening, editing or export. A raw decrypted file cannot simply be copied onto USB as a console-ready save. The main button says <strong>Export edited file</strong> for this route so it does not pretend that it has prepared an encrypted USB save.</p>
@@ -90,4 +90,6 @@
 <p>If the installed older app is frozen, and no save operation is running, use Apple menu → Force Quit. Then run the one-time bootstrap command in the installation instructions. The replacement stays in Applications, preserves your backups and credentials, and does not leave downloads in your Downloads folder.</p>
 <p>Startup and keyboard responsiveness are improved in this release as well.</p>
 <p>Open the installed Mac app from Applications. Packaged Mac lifecycle checks launch through the normal macOS application launcher and record test-only quit diagnostics on failure.</p>
-<p>This release also fixes Mac button replies being blocked by the embedded window, affecting update controls and other native actions.</p></html>
+<p>This release also fixes Mac button replies being blocked by the embedded window, affecting update controls and other native actions.</p>
+<h2>Export reports a “status” or “null is not an object” error</h2>
+<p>Earlier versions could write the file successfully and then fail while displaying the success message. Version 0.3.3 fixes this. That old error alone does not establish that the exported file was damaged or missing. Update Workshop for clear export confirmations. To inspect an earlier export, reopen that exported file in Workshop and check the displayed values. If repeating edits, start from your untouched original backup so progression increments are not applied twice. Import the result into the tool that decrypted it, then apply/re-encrypt before returning it to the console.</p></html>

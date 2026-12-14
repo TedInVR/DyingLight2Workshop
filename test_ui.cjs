@@ -30,6 +30,11 @@ assert(!d.getElementById('reviewList').textContent.includes('1169'),'review shou
 await w.confirmSave();const save=requests.findLast(r=>r[0]==='/save-usb');assert.equal(JSON.parse(save[1].body).options.stamina,true);assert(!d.getElementById('working').hidden);
 fake.running=false;fake.workflow='done';await w.refresh();assert(!d.getElementById('done').hidden);assert.equal(w.workshopDirty,false);
 Object.assign(fake,{workflow:'editing',usb_source:null,complete:false});await w.refresh();assert.equal(d.getElementById('saveMain').textContent,'Export edited file');
+await w.previewAdvanced();
+w.setDirty(true);await w.download('save');assert.equal(w.workshopDirty,false);assert.equal(d.getElementById('editError').textContent,'');assert.equal(d.getElementById('exportStatus').textContent,'Saved');
+w.pywebview.api.save_file=async()=>({error:'Synthetic disk full'});w.setDirty(true);await w.download('save');assert.equal(w.workshopDirty,true);assert.equal(d.getElementById('editError').textContent,'Synthetic disk full');assert.equal(d.getElementById('exportStatus').textContent,'');
+w.pywebview.api.save_file=async()=>({saved:false,canceled:true,message:'Export canceled; your edits are still available.'});await w.download('save');assert.equal(w.workshopDirty,true);assert.equal(d.getElementById('editError').textContent,'');assert(d.getElementById('exportStatus').textContent.includes('canceled'));
+w.pywebview.api.save_file=async()=>({saved:true,message:'Saved'});await w.download('restore');assert.equal(w.workshopDirty,true,'restoration record export must not mark the edited save as saved');
 fake.restoration={format:'DL2W-restore-1',entries:[{name:'height_jump_skill',type:'Buffs::BuffInstance',field:'m_StackCount',value:1}]};await w.refresh();const box=d.querySelector('[data-restore]');box.checked=true;await w.refresh();assert(d.querySelector('[data-restore]').checked,'polling must preserve restore selections');
 fake.workflow='error';fake.operation='decrypt';fake.error='service problem [FREE_QUEUE_CLOSED]';await w.refresh();assert(d.getElementById('problemText').textContent.includes('free queue'));w.externalRoute();assert(d.getElementById('externalRoute').open);
 w.renderUpdateState({automatic:true,status:'ready',version:'0.4.0',ready:true,message:'Verified update ready',notes:'notes',busy:false});assert(!d.getElementById('updateBanner').hidden);

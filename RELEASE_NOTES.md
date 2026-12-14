@@ -1,9 +1,10 @@
-Dying Light 2 Workshop 0.3.2 — quit and Keychain fixes.
+Dying Light 2 Workshop 0.3.3 — local export fix.
 
-- Fix the Mac close/quit deadlock, including Command-Q and quitting for updates.
-- Keep save-job and unsaved-edit safeguards while moving dialogs and update preparation off the native close callback.
-- Stop reading Keychain at startup. Only the first GarlicSaves action requests the saved key; local editing needs no password prompts.
-- Avoid requesting both secret data and item access together. Choose Always Allow to remember Keychain permission for this build; ad-hoc signed updates can still require reauthorization.
-- Test actual packaged GUI close/quit events, core behavior, user interface and packaged update installation on Mac Apple Silicon, Mac Intel and Windows.
+- Fix the “null is not an object” / missing status-element exception after exporting an edited decrypted file.
+- Show successful exports and cancellations clearly, separate from actual write failures.
+- Keep destination backups and preserve unsaved edits after cancellation/failure.
+- Retain the Mac quit, Keychain, native-bridge and updater fixes from 0.3.2.
 
-If an old app freezes while quitting, Force Quit when no save operation is running and use the README bootstrap command once. It installs in Applications without using Downloads. Backups and saved credentials are preserved. README and User Guide include troubleshooting steps.
+The old status error could occur after the file was already saved. Update before exporting again for a clear confirmation. Local exports still need importing and applying/re-encrypting through Save Wizard or the external tool you used. No GarlicSaves key is required for local editing or export.
+
+Mac Apple Silicon, Mac Intel and Windows builds, regression checks, native quit checks and packaged update installation checks must all pass before publication. README and User Guide are updated.

@@ -1,6 +1,6 @@
 # Dying Light 2 Workshop — User Guide
 
-Version 0.3.2 · Mac and Windows · Experimental
+Version 0.3.3 · Mac and Windows · Experimental
 
 ## Your save is on a USB drive: start here
 
@@ -59,7 +59,7 @@ This remains a separate, key-free route:
 1. On **Open save**, expand **I already have a decrypted file from Save Wizard or another tool**.
 2. Choose the decrypted file or ZIP. Renamed and extensionless compatible raw files are accepted too.
 3. Choose a character and edit it.
-4. Click **Export edited file** and save the output.
+4. Click **Export edited file** and save the output. A successful export displays **Saved** with the filename. Canceling keeps your edits available; a failed write shows an error.
 5. Use the same external tool/service to re-import and encrypt the edited file for your PlayStation.
 
 No GarlicSaves key is required for local opening, editing or export. A raw decrypted file cannot simply be copied onto USB as a console-ready save. The main button says **Export edited file** for this route so it does not pretend that it has prepared an encrypted USB save.
@@ -138,3 +138,7 @@ Startup and keyboard responsiveness are improved in this release as well.
 Open the installed Mac app from Applications. Packaged Mac lifecycle checks launch through the normal macOS application launcher and record test-only quit diagnostics on failure.
 
 This release also fixes Mac button replies being blocked by the embedded window, affecting update controls and other native actions.
+
+## Export reports a “status” or “null is not an object” error
+
+Earlier versions could write the file successfully and then fail while displaying the success message. Version 0.3.3 fixes this. That old error alone does not establish that the exported file was damaged or missing. Update Workshop for clear export confirmations. To inspect an earlier export, reopen that exported file in Workshop and check the displayed values. If repeating edits, start from your untouched original backup so progression increments are not applied twice. Import the result into the tool that decrypted it, then apply/re-encrypt before returning it to the console.

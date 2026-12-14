@@ -2,7 +2,7 @@
 
 A free, experimental **Mac and Windows desktop editor for PS4 Dying Light 2 saves**, including the PS4 game played on a PS5. It opens individual decrypted character files or a complete decrypted PS4 save package, and offers an optional GarlicSaves workflow for decryption and encryption.
 
-**Current preview: 0.3.2.** Fixes the Mac quit freeze and defers Keychain access until GarlicSaves is used. Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
+**Current preview: 0.3.3.** Fixes local file export reporting as well as the earlier Mac quit and Keychain issues. Broom flight with the base Paraglider unlock has been confirmed in a console test. Stat, jump, proficiency and inhibitor options are experiments awaiting console validation. This project does not edit native PS5 save files.
 
 ## Start with your USB save
 
@@ -111,3 +111,7 @@ Startup fixes restrict the native bridge to intended actions and avoid reverse D
 Open the installed Mac app from Applications. Packaged Mac lifecycle checks launch through the normal macOS application launcher and record test-only quit diagnostics on failure.
 
 The desktop-only page policy permits the dynamic code required by pywebview’s native bridge. The browser-only policy does not. External scripts, connections and embedded objects remain blocked; the loopback server still requires host, origin and session-token checks.
+
+### Local export confirmation
+
+Version 0.3.3 removes the obsolete native status-element update that could report a JavaScript error after a file had already been written. Export results now appear as a plain success/cancellation message; actual failures remain in the error area. Canceling or a failed write preserves unsaved selections, and exporting a restoration record does not mark the edited save as saved. Existing destination files are still backed up before replacement.
